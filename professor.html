@@ -341,7 +341,9 @@ const avisoLocal = () => modo === 'local' ? `<div class="aviso-local">Os dados f
 function telaPainel() {
   if (!db.turmas.length) return avisoLocal() + `<div class="card vazio"><h2>Bem-vindo à sua gestão de alunos</h2>
     <p>Comece criando uma turma. Depois cadastre ou importe os alunos, lance notas e faça a chamada.</p>
-    <button class="btn primario" data-act="novaTurma">Criar primeira turma</button></div>`;
+    <button class="btn primario" data-act="novaTurma">Criar primeira turma</button>
+    <button class="btn" data-act="importarProjetos">Importar arquivo de aluno</button>
+    <p class="muted" style="margin-top:12px">Ao importar o arquivo de um aluno, a turma e o aluno são criados automaticamente.</p></div>`;
   const ativos = db.alunos.filter(a => a.ativo !== false);
   const atencao = ativos.map(a => ({a, ...situacao(a.id)})).filter(x => x.motivos.length).sort((x, y) => porNome(x.a, y.a));
   const mes = hoje().slice(0, 7);
@@ -357,7 +359,7 @@ function telaPainel() {
       <td class="num">${badgeFreq({pct: fs})}</td><td class="num">${db.aulas.filter(x => x.turmaId === t.id).length}</td></tr>`;
   }).join('');
   return `${avisoLocal()}<div class="topo"><h1>${esc(db.config.escola) || 'Painel'}</h1>
-    <button class="btn" data-act="novoAluno">+ Aluno</button><button class="btn primario" data-act="irChamada">Fazer chamada de hoje</button></div>
+    <button class="btn" data-act="novoAluno">+ Aluno</button><button class="btn" data-act="importarProjetos">Importar arquivo de aluno</button><button class="btn primario" data-act="irChamada">Fazer chamada de hoje</button></div>
     <div class="kpis">
       <div class="kpi"><b>${db.turmas.length}</b><small>turmas</small></div>
       <div class="kpi"><b>${ativos.length}</b><small>alunos ativos</small></div>
@@ -943,7 +945,7 @@ function notaUltima(alId, prod) {
 }
 function abaAlunosProj() {
   const tid = turmaAtual();
-  if (!tid) return '<div class="card vazio"><p>Crie uma turma e cadastre os alunos primeiro.</p></div>';
+  if (!tid) return '<div class="card vazio"><p>Nenhum projeto ainda. Importe o arquivo exportado por um aluno: a turma e o aluno são criados automaticamente.</p><button class="btn primario" data-act="importarProjetos">Importar arquivo de aluno</button></div>';
   const als = alunosDaTurma(tid), abertos = alertasAbertos();
   const linhas = als.map(a => {
     const vs = versoesDe(a.id), v = vs.at(-1), nAl = abertos.filter(x => x.alunos.includes(a.id)).length;
@@ -1125,7 +1127,7 @@ $('#arquivosProj').addEventListener('change', async e => {
   }
   if (!lidos.length) { toast('Nenhum arquivo válido. Use os arquivos exportados pelo app do aluno.', true); return; }
   const semTurma = db.alunos.filter(a => !turma(a.turmaId)).sort(porNome);
-  const opcoesAl = sel => `<option value="">— ignorar este arquivo —</option><option value="__novo">+ Cadastrar como novo aluno</option>` +
+  const opcoesAl = sel => `<option value="">— ignorar este arquivo —</option><option value="__novo" ${sel ? '' : 'selected'}>+ Cadastrar como novo aluno</option>` +
     turmasOrd().map(t => `<optgroup label="${esc(t.nome)}">${alunosDaTurma(t.id, true).map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup>`).join('') +
     (semTurma.length ? `<optgroup label="Sem turma">${semTurma.map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup>` : '');
   abrirModal(`Importar ${lidos.length} arquivo(s)`, `<p class="muted" style="margin-top:0">Confira a quem pertence cada arquivo. O app sugere o aluno pelo nome e pela matrícula.</p>
@@ -1134,21 +1136,23 @@ $('#arquivosProj').addEventListener('change', async e => {
       const ai = l.arq.aluno || {};
       return `<tr><td><b>${esc(ai.nome || '?')}</b>${l.seloOk ? '' : ' <span class="badge ruim">alterado</span>'}<br><small class="muted">${esc([ai.matricula, ai.turma].filter(Boolean).join(' · '))}${ai.matricula || ai.turma ? '<br>' : ''}${esc(l.nome)}</small></td>
         <td><select name="v_${i}">${opcoesAl(l.alunoId)}</select></td></tr>`; }).join('')}</tbody></table>`, d => {
-    let n = 0, rep = 0;
+    let n = 0, rep = 0, ultimo = null;
     lidos.forEach((l, i) => {
       let alId = d['v_' + i];
       if (!alId) return;
       if (alId === '__novo') {
         const ai = l.arq.aluno || {}, tNome = normTxt(ai.turma);
-        const t = db.turmas.find(x => tNome && normTxt(x.nome) === tNome);
-        const na = {id: uid(), nome: ai.nome || 'Aluno sem nome', matricula: ai.matricula || '', turmaId: t ? t.id : (turmaAtual() || null), ativo: true};
+        let t = db.turmas.find(x => tNome && normTxt(x.nome) === tNome);
+        if (!t && (ai.turma || !turmaAtual())) { t = {id: uid(), nome: String(ai.turma || 'Turma importada').trim(), ano: String(new Date().getFullYear())}; db.turmas.push(t); }
+        const na = {id: uid(), nome: ai.nome || 'Aluno sem nome', matricula: ai.matricula || '', turmaId: t ? t.id : turmaAtual(), ativo: true};
         db.alunos.push(na); alId = na.id;
       }
       if (db.versoes.some(v => v.alunoId === alId && v.arquivo.selo && v.arquivo.selo === l.arq.selo)) { rep++; return; }
       db.versoes.push({id: uid(), alunoId: alId, importadoEm: new Date().toISOString(), arquivoNome: l.nome, seloOk: l.seloOk, arquivo: l.arq});
-      n++;
+      n++; ultimo = alId;
     });
     toast(`${n} arquivo(s) importado(s)${rep ? `, ${rep} já tinham sido importados` : ''}`);
+    if (n) { const al = db.alunos.find(a => a.id === ultimo); if (al && al.turmaId) ui.turmaId = al.turmaId; setTimeout(() => ir(n === 1 ? 'projeto/' + ultimo : 'projetos')); }
   });
 });
 
