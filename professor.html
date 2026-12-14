@@ -232,7 +232,7 @@ function normalizar(d) {
   return d;
 }
 async function carregar() {
-  if (location.protocol.startsWith('http')) {
+  if (location.protocol.startsWith('http') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     try {
       const r = await fetch('/api/dados', {cache: 'no-store', headers: {'X-App': 'gestao-alunos'}});
       if (!r.ok) throw new Error(r.status);
