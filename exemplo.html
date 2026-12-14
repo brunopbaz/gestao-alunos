@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baixar arquivo de exemplo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#101828;background:#f5f6f8}
+main{max-width:640px;margin:48px auto;padding:0 20px}
+.card{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:28px}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px}
+p{margin:0 0 14px;color:#344054}
+.btn{display:inline-block;background:#3b5bdb;color:#fff;text-decoration:none;padding:14px 22px;border-radius:8px;font-weight:600;font-size:18px;margin:6px 0 18px}
+ol{margin:0;padding-left:22px;color:#344054}
+li{margin-bottom:6px}
+.aviso{background:#eef2ff;border-radius:8px;padding:12px 14px;margin-top:18px;font-size:15px}
+a.voltar{display:inline-block;margin-top:18px;color:#3b5bdb}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>Arquivo de exemplo do aluno</h1>
+    <p>O download deve começar sozinho. Se não começar, clique no botão:</p>
+    <a class="btn" id="baixar" href="exemplo-lara-mendes.json" download="Produto - Lara Mendes (exemplo).json">⬇ Baixar arquivo de exemplo</a>
+    <ol>
+      <li><b>Salve o arquivo no computador.</b> Ele vai para a pasta <b>Downloads</b> com o nome <i>Produto - Lara Mendes (exemplo).json</i>. Se o navegador perguntar, escolha <b>Salvar</b> ou <b>Manter</b>.</li>
+      <li>Para abrir como aluno: no <a href="aluno.html">app do aluno</a>, clique em <b>Abrir meu arquivo</b> e escolha esse arquivo.</li>
+      <li>Para abrir como professor: no <a href="professor.html">app do professor</a>, crie uma turma, vá em <b>Projetos → Importar arquivos dos alunos</b> e escolha esse arquivo.</li>
+    </ol>
+    <div class="aviso">Não precisa abrir o arquivo com dois cliques: ele só é lido pelos apps. A aluna Lara Mendes é fictícia.</div>
+    <a class="voltar" href="./">← Voltar à página inicial</a>
+  </div>
+</main>
+<script>
+{
+  const a = document.getElementById('baixar');
+  setTimeout(() => { try { a.click(); } catch (e) {} }, 600);
+}
+</script>
+</body>
+</html>
