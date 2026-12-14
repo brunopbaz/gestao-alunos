@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão de Alunos</title>
+<style>
+:root{
+  --bg:#f5f6f8; --painel:#fff; --tinta:#1c2230; --suave:#667085; --linha:#e4e7ec;
+  --marca:#3a5bd9; --marca-2:#eef2fd; --ok:#127a45; --ok-2:#e3f3ea; --aviso:#a35a00; --aviso-2:#fdf0dc;
+  --ruim:#b42318; --ruim-2:#fdeceb; --raio:10px; --sombra:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tinta);background:var(--bg);display:flex}
+a{color:var(--marca);text-decoration:none}
+h1{font-size:22px;margin:0}
+h2{font-size:15px;margin:0 0 12px}
+h3{margin:0;font-size:16px}
+.muted{color:var(--suave)}
+/* barra lateral */
+aside{width:220px;flex:none;background:#121a2e;color:#cfd6e6;display:flex;flex-direction:column;padding:18px 12px}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;color:#fff;font-weight:600;font-size:15px}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--marca);display:grid;place-items:center;font-style:normal;font-size:16px}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#cfd6e6;margin-bottom:2px}
+nav a:hover{background:#1d2742}
+nav a.ativo{background:#26345a;color:#fff}
+nav a span{width:18px;text-align:center}
+#status{margin-top:auto;font-size:12px;padding:8px 10px;border-radius:8px;color:#9aa6c0}
+#status.erro{background:#5a1d1d;color:#ffd7d3}
+/* conteúdo */
+main{flex:1;overflow:auto;padding:26px 32px 60px}
+#conteudo{max-width:1400px;margin:0 auto}
+.topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.topo h1{margin-right:auto}
+.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.card{background:var(--painel);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra);padding:18px;margin-bottom:16px}
+.card.sem-pad{padding:0;overflow:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--painel);border:1px solid var(--linha);border-radius:var(--raio);padding:14px 16px;box-shadow:var(--sombra)}
+.kpi b{display:block;font-size:26px;font-weight:600;line-height:1.2}
+.kpi small{color:var(--suave)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1000px){.duas{grid-template-columns:1fr}}
+/* botões e campos */
+.btn{border:1px solid var(--linha);background:#fff;color:var(--tinta);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f2f4f7}
+.btn.primario{background:var(--marca);border-color:var(--marca);color:#fff}
+.btn.primario:hover{filter:brightness(1.08)}
+.btn.perigo{color:var(--ruim);border-color:#f3c3bf}
+.btn.perigo:hover{background:var(--ruim-2)}
+.btn.peq{padding:4px 10px;font-size:13px}
+input,select,textarea{font:inherit;color:inherit;border:1px solid #d0d5dd;border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #c7d4fb;border-color:var(--marca)}
+.barra input,.barra select{width:auto;min-width:160px}
+.campo{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.campo>span{color:var(--suave);font-weight:500}
+.campo.check{flex-direction:row;align-items:center;gap:8px}
+.campo.check input{width:auto}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.span2{grid-column:span 2}
+.dica{font-size:12.5px;color:var(--suave);margin:8px 0 0}
+/* tabelas */
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--linha);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--suave);font-weight:600;background:#fafbfc;position:sticky;top:0;z-index:1}
+tr:last-child td{border-bottom:none}
+tr.clicavel{cursor:pointer}
+tr.clicavel:hover td{background:#f8f9fc}
+td.num,th.num{text-align:center}
+.acoes{text-align:right;white-space:nowrap}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600}
+.badge.ok{background:var(--ok-2);color:var(--ok)}
+.badge.aviso{background:var(--aviso-2);color:var(--aviso)}
+.badge.ruim{background:var(--ruim-2);color:var(--ruim)}
+.badge.neutro{background:#f2f4f7;color:var(--suave)}
+.tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;background:#f2f4f7;color:#475467}
+/* notas */
+.grade-notas th{text-transform:none;letter-spacing:0;font-size:12.5px;min-width:96px}
+.grade-notas th.col-aluno{min-width:220px;left:0;z-index:2}
+.grade-notas td.col-aluno{position:sticky;left:0;background:#fff}
+.th-av{background:none;border:0;padding:0;font:inherit;color:var(--tinta);font-weight:600;cursor:pointer;text-align:left}
+.th-av:hover{color:var(--marca)}
+.th-av small{display:block;font-weight:400;color:var(--suave)}
+input.nota{width:70px;text-align:center;padding:6px}
+input.nota.invalido{border-color:var(--ruim);background:var(--ruim-2)}
+.seg{display:inline-flex;border:1px solid var(--linha);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:6px 12px;font:inherit;cursor:pointer;color:var(--suave);border-right:1px solid var(--linha)}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:#f2f4f7}
+.seg button.on{background:var(--marca-2);color:var(--marca);font-weight:600}
+.seg button.on.P{background:var(--ok-2);color:var(--ok)}
+.seg button.on.F{background:var(--ruim-2);color:var(--ruim)}
+.seg button.on.J{background:var(--aviso-2);color:var(--aviso)}
+/* aluno */
+.voltar{display:inline-block;margin-bottom:10px;color:var(--suave)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px}
+.info div small{display:block;color:var(--suave);font-size:12px}
+.linha-tempo{list-style:none;margin:0;padding:0}
+.linha-tempo li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha)}
+.linha-tempo li:last-child{border-bottom:0}
+.linha-tempo .quando{width:84px;flex:none;color:var(--suave);font-size:12.5px}
+.linha-tempo .txt{flex:1;white-space:pre-wrap}
+.t-Elogio{background:var(--ok-2);color:var(--ok)}
+.t-Atenção{background:var(--aviso-2);color:var(--aviso)}
+.t-Ocorrência{background:var(--ruim-2);color:var(--ruim)}
+.t-Família{background:var(--marca-2);color:var(--marca)}
+.vazio{text-align:center;padding:60px 20px;color:var(--suave)}
+.vazio h2{color:var(--tinta);font-size:20px}
+.aviso-local{background:var(--aviso-2);color:#7a4300;border:1px solid #f5d6a8;border-radius:var(--raio);padding:10px 14px;margin-bottom:16px}
+.perigo-card{border-color:#f3c3bf}
+/* modal */
+dialog{border:0;border-radius:14px;padding:0;width:min(780px,94vw);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(16,24,40,.45)}
+dialog header{padding:18px 20px 0}
+#modalCorpo{padding:16px 20px;max-height:70vh;overflow:auto}
+dialog footer{display:flex;gap:8px;padding:12px 20px 18px}
+dialog footer .esp{flex:1}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#121a2e;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:99}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#toast.erro{background:var(--ruim)}
+@media (max-width:800px){
+  body{flex-direction:column}
+  aside{width:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:8px}
+  .logo{padding:0 8px}
+  nav{display:flex}
+  nav a span{display:none}
+  #status{margin:0 0 0 auto}
+  main{padding:18px 14px 60px}
+  .grade2{grid-template-columns:1fr}.span2{grid-column:auto}
+}
+/* projetos */
+.cont{margin-left:auto;background:var(--ruim);color:#fff;border-radius:99px;font-size:11px;font-style:normal;padding:0 7px;line-height:18px}
+.cont:empty{display:none}
+.visor iframe{width:100%;height:78vh;border:0;display:block;border-radius:var(--raio)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:1100px){.tres{grid-template-columns:1fr}}
+.alerta-card{border-left:4px solid var(--aviso)}
+.alerta-card.alta{border-left-color:var(--ruim)}
+.alerta-card.visto{opacity:.55;border-left-color:var(--linha)}
+.alerta-card details{margin-top:8px}
+summary{cursor:pointer;color:var(--marca)}
+table.rubrica th{text-transform:none;letter-spacing:0;font-size:12px;position:static}
+table.rubrica td{vertical-align:middle}
+input[type=radio]{width:auto;transform:scale(1.25);cursor:pointer}
+.lista-check{list-style:none;margin:0;padding:0}
+.lista-check li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--linha)}
+.lista-check li:last-child{border:0}
+.lista-check .ic{width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+.lista-check .ic.ok{background:var(--ok-2);color:var(--ok)}.lista-check .ic.nao{background:var(--aviso-2);color:var(--aviso)}
+.lista-check small{color:var(--suave);display:block}
+.mais{color:var(--ok);font-weight:600}.menos{color:var(--ruim);font-weight:600}
+@media print{aside,.btn,.barra{display:none!important}main{padding:0}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><i>🎓</i>Gestão de Alunos</div>
+  <nav>
+    <a href="#painel" data-rota="painel"><span>◧</span>Painel</a>
+    <a href="#turmas" data-rota="turmas"><span>▦</span>Turmas</a>
+    <a href="#alunos" data-rota="alunos"><span>☺</span>Alunos</a>
+    <a href="#notas" data-rota="notas"><span>✎</span>Notas</a>
+    <a href="#frequencia" data-rota="frequencia"><span>✓</span>Frequência</a>
+    <a href="#projetos" data-rota="projetos"><span>◆</span>Projetos<em class="cont" id="contAlertas" title="Alertas de cola em aberto"></em></a>
+    <a href="#config" data-rota="config"><span>⚙</span>Configurações</a>
+  </nav>
+  <div id="status">Carregando…</div>
+</aside>
+<main><div id="conteudo"></div></main>
+
+<dialog id="modal">
+  <form id="modalForm" novalidate>
+    <header><h3 id="modalTitulo"></h3></header>
+    <div id="modalCorpo"></div>
+    <footer>
+      <button type="button" class="btn perigo" id="modalExcluir">Excluir</button>
+      <span class="esp"></span>
+      <button type="button" class="btn" id="modalCancelar">Cancelar</button>
+      <button type="submit" class="btn primario">Salvar</button>
+    </footer>
+  </form>
+</dialog>
+<input type="file" id="arquivoImport" accept=".json,application/json" hidden>
+<input type="file" id="arquivosProj" accept=".json,application/json" multiple hidden>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= utilidades ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const hoje = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtData = s => s ? s.split('-').reverse().join('/') : '';
+const fmtN = n => n == null ? '—' : n.toFixed(1).replace('.', ',');
+const fmtNota = n => n == null ? '' : String(Math.round(n * 100) / 100).replace('.', ',');
+const parseNum = s => { s = String(s ?? '').trim().replace(',', '.'); if (s === '') return null; const n = Number(s); return isNaN(n) ? NaN : n; };
+const porNome = (a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR');
+const media = arr => arr.length ? arr.reduce((x, y) => x + y, 0) / arr.length : null;
+const limpar = d => { const o = {}; for (const k in d) o[k] = typeof d[k] === 'string' ? d[k].trim() : d[k]; return o; };
+const TIPOS_OBS = ['Anotação', 'Elogio', 'Atenção', 'Ocorrência', 'Família'];
+const ROTULO_OBS = {Família: 'Contato com família'};
+
+function toast(msg, erro) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'on' + (erro ? ' erro' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 2600);
+}
+function baixar(nome, conteudo, tipo) {
+  const u = URL.createObjectURL(new Blob([conteudo], {type: tipo}));
+  const a = document.createElement('a'); a.href = u; a.download = nome; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+
+/* ================= dados ================= */
+const PADRAO = () => ({
+  versao: 1,
+  config: {escola: '', bimestres: 4, mediaMin: 6, freqMin: 75, justificadaContaFalta: false},
+  turmas: [], alunos: [], avaliacoes: [], notas: {}, aulas: [], observacoes: [],
+  versoes: [], avaliacoesProj: [], alertasVistos: {}, rubricas: rubricasPadrao()
+});
+const CHAVE_LOCAL = 'gestao-alunos-dados';
+let db = PADRAO();
+let modo = 'servidor';
+let salvando = null, pendente = false;
+
+function normalizar(d) {
+  const p = PADRAO();
+  d = d && typeof d === 'object' ? d : {};
+  for (const k in p) if (d[k] == null) d[k] = p[k];
+  d.config = Object.assign(p.config, d.config);
+  return d;
+}
+async function carregar() {
+  if (location.protocol.startsWith('http')) {
+    try {
+      const r = await fetch('/api/dados', {cache: 'no-store', headers: {'X-App': 'gestao-alunos'}});
+      if (!r.ok) throw new Error(r.status);
+      const t = await r.text();
+      db = normalizar(t.trim() ? JSON.parse(t) : null);
+      status('Tudo salvo');
+      return;
+    } catch (e) { console.warn(e); }
+  }
+  modo = 'local';
+  db = normalizar(JSON.parse(localStorage.getItem(CHAVE_LOCAL) || 'null'));
+  status('Salvando só neste navegador');
+}
+function status(msg, erro) { const s = $('#status'); s.textContent = msg; s.className = erro ? 'erro' : ''; }
+function salvar() {
+  pendente = true; status('Salvando…');
+  clearTimeout(salvando);
+  salvando = setTimeout(async () => {
+    const corpo = JSON.stringify(db);
+    if (modo === 'local') { localStorage.setItem(CHAVE_LOCAL, corpo); pendente = false; status('Salvo neste navegador'); return; }
+    try {
+      const r = await fetch('/api/dados', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-App': 'gestao-alunos'}, body: corpo});
+      if (!r.ok) throw new Error(r.status);
+      pendente = false; status('Tudo salvo');
+    } catch (e) {
+      status('⚠ Não foi possível salvar. A janela do servidor foi fechada?', true);
+      toast('Erro ao salvar: abra o app pelo "Abrir Gestao de Alunos.bat"', true);
+    }
+  }, 250);
+}
+window.addEventListener('beforeunload', e => { if (pendente) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ================= consultas ================= */
+const turma = id => db.turmas.find(t => t.id === id);
+const aluno = id => db.alunos.find(a => a.id === id);
+const turmasOrd = () => db.turmas.slice().sort(porNome);
+const alunosDaTurma = (tid, todos) => db.alunos.filter(a => a.turmaId === tid && (todos || a.ativo !== false)).sort(porNome);
+const avaliacoesDe = (tid, bim) => db.avaliacoes.filter(a => a.turmaId === tid && (!bim || +a.bimestre === +bim))
+  .sort((a, b) => (+a.bimestre - +b.bimestre) || (a.data || '').localeCompare(b.data || '') || porNome(a, b));
+const nota = (avId, alId) => db.notas[avId + '|' + alId];
+
+function mediaBim(alId, tid, bim) {
+  let s = 0, p = 0;
+  for (const av of avaliacoesDe(tid, bim)) {
+    const v = nota(av.id, alId);
+    if (v == null) continue;
+    const peso = +av.peso || 1;
+    s += (v / (+av.max || 10)) * 10 * peso; p += peso;
+  }
+  return p ? s / p : null;
+}
+function mediaGeral(alId, tid) {
+  const ms = [];
+  for (let b = 1; b <= db.config.bimestres; b++) { const m = mediaBim(alId, tid, b); if (m != null) ms.push(m); }
+  return media(ms);
+}
+function freq(alId) {
+  let tot = 0, f = 0;
+  for (const au of db.aulas) {
+    const st = au.presencas[alId];
+    if (!st) continue;
+    const q = +au.qtd || 1;
+    tot += q;
+    if (st === 'F' || (st === 'J' && db.config.justificadaContaFalta)) f += q;
+  }
+  return {tot, f, pct: tot ? (tot - f) / tot * 100 : null};
+}
+function situacao(alId) {
+  const a = aluno(alId);
+  const m = mediaGeral(alId, a.turmaId), f = freq(alId), motivos = [];
+  if (m != null && m < db.config.mediaMin) motivos.push('Média abaixo de ' + fmtN(+db.config.mediaMin));
+  if (f.pct != null && f.pct < db.config.freqMin) motivos.push('Frequência abaixo de ' + db.config.freqMin + '%');
+  return {m, f, motivos};
+}
+function badgeMedia(m) {
+  if (m == null) return '<span class="muted">—</span>';
+  return `<span class="badge ${m >= db.config.mediaMin ? 'ok' : 'ruim'}">${fmtN(m)}</span>`;
+}
+function badgeFreq(f) {
+  if (f.pct == null) return '<span class="muted">—</span>';
+  const c = f.pct < db.config.freqMin ? 'ruim' : f.pct < +db.config.freqMin + 10 ? 'aviso' : 'ok';
+  return `<span class="badge ${c}">${Math.round(f.pct)}%</span>`;
+}
+
+/* ================= estado da tela ================= */
+const ui = {turmaId: null, bim: 1, data: hoje(), busca: '', filtroTurma: '', filtroStatus: 'ativos'};
+function turmaAtual() {
+  if (!turma(ui.turmaId)) ui.turmaId = turmasOrd()[0]?.id || null;
+  return ui.turmaId;
+}
+
+/* ================= componentes ================= */
+const campo = (rotulo, html, cls = '') => `<label class="campo ${cls}"><span>${rotulo}</span>${html}</label>`;
+const inp = (name, val, attrs = '') => `<input name="${name}" value="${esc(val)}" ${attrs}>`;
+function opcoesTurma(valor, {semTurma = false, todas = false} = {}) {
+  return (todas ? `<option value="">Todas as turmas</option>` : '') +
+    turmasOrd().map(t => `<option value="${t.id}" ${t.id === valor ? 'selected' : ''}>${esc(t.nome)}</option>`).join('') +
+    (semTurma ? `<option value="${todas ? '__sem' : ''}" ${valor === '__sem' || (!todas && !valor) ? 'selected' : ''}>Sem turma</option>` : '');
+}
+const seletorTurma = () => `<select data-chg="turma">${opcoesTurma(ui.turmaId)}</select>`;
+const nomeTurma = id => turma(id)?.nome || 'Sem turma';
+const semTurmas = titulo => `<div class="topo"><h1>${titulo}</h1></div><div class="card vazio"><h2>Nenhuma turma ainda</h2><p>Crie uma turma para começar.</p><button class="btn primario" data-act="novaTurma">Criar turma</button></div>`;
+const avisoLocal = () => modo === 'local' ? `<div class="aviso-local">Os dados ficam guardados <b>só neste navegador, neste computador</b>. Faça backups com frequência em <b>Configurações → Baixar backup</b>${location.protocol === 'file:' ? ' ou, para salvar em arquivo com backup diário, abra o app por <b>Abrir Gestao de Alunos.bat</b>' : ''}.</div>` : '';
+
+/* ================= telas ================= */
+function telaPainel() {
+  if (!db.turmas.length) return avisoLocal() + `<div class="card vazio"><h2>Bem-vindo à sua gestão de alunos</h2>
+    <p>Comece criando uma turma. Depois cadastre ou importe os alunos, lance notas e faça a chamada.</p>
+    <button class="btn primario" data-act="novaTurma">Criar primeira turma</button></div>`;
+  const ativos = db.alunos.filter(a => a.ativo !== false);
+  const atencao = ativos.map(a => ({a, ...situacao(a.id)})).filter(x => x.motivos.length).sort((x, y) => porNome(x.a, y.a));
+  const mes = hoje().slice(0, 7);
+  const obsMes = db.observacoes.filter(o => (o.data || '').startsWith(mes)).length;
+  const recentes = db.observacoes.slice().sort((a, b) => (b.data || '').localeCompare(a.data || '')).slice(0, 6);
+  const linhasT = turmasOrd().map(t => {
+    const als = alunosDaTurma(t.id);
+    const mt = media(als.map(a => mediaGeral(a.id, t.id)).filter(m => m != null));
+    const fs = media(als.map(a => freq(a.id).pct).filter(p => p != null));
+    return `<tr class="clicavel" data-act="filtrarTurma" data-id="${t.id}">
+      <td><b>${esc(t.nome)}</b><br><small class="muted">${esc(t.disciplina || '')}</small></td>
+      <td class="num">${als.length}</td><td class="num">${badgeMedia(mt)}</td>
+      <td class="num">${badgeFreq({pct: fs})}</td><td class="num">${db.aulas.filter(x => x.turmaId === t.id).length}</td></tr>`;
+  }).join('');
+  return `${avisoLocal()}<div class="topo"><h1>${esc(db.config.escola) || 'Painel'}</h1>
+    <button class="btn" data-act="novoAluno">+ Aluno</button><button class="btn primario" data-act="irChamada">Fazer chamada de hoje</button></div>
+    <div class="kpis">
+      <div class="kpi"><b>${db.turmas.length}</b><small>turmas</small></div>
+      <div class="kpi"><b>${ativos.length}</b><small>alunos ativos</small></div>
+      <div class="kpi"><b style="color:${atencao.length ? 'var(--ruim)' : 'inherit'}">${atencao.length}</b><small>alunos em atenção</small></div>
+      <div class="kpi"><b>${obsMes}</b><small>observações neste mês</small></div>
+    </div>
+    <div class="card sem-pad"><table><thead><tr><th>Turma</th><th class="num">Alunos</th><th class="num">Média da turma</th><th class="num">Frequência média</th><th class="num">Aulas registradas</th></tr></thead><tbody>${linhasT}</tbody></table></div>
+    <div class="duas">
+      <div class="card"><h2>Alunos em atenção</h2>${atencao.length ? `<table><tbody>${atencao.map(x => `
+        <tr class="clicavel" data-act="abrirAluno" data-id="${x.a.id}"><td><b>${esc(x.a.nome)}</b><br><small class="muted">${esc(nomeTurma(x.a.turmaId))} · ${x.motivos.join(' · ')}</small></td>
+        <td class="num">${badgeMedia(x.m)}</td><td class="num">${badgeFreq(x.f)}</td></tr>`).join('')}</tbody></table>`
+        : `<p class="muted">Nenhum aluno abaixo da média (${fmtN(+db.config.mediaMin)}) ou da frequência mínima (${db.config.freqMin}%).</p>`}</div>
+      <div class="card"><h2>Observações recentes</h2>${recentes.length ? `<ul class="linha-tempo">${recentes.map(o => {
+        const a = aluno(o.alunoId); return `<li><span class="quando">${fmtData(o.data)}</span><span class="txt"><a href="#aluno/${o.alunoId}"><b>${esc(a?.nome || '?')}</b></a> <span class="tag t-${o.tipo}">${esc(ROTULO_OBS[o.tipo] || o.tipo)}</span><br>${esc(o.texto)}</span></li>`; }).join('')}</ul>`
+        : '<p class="muted">Nenhuma observação registrada. Abra um aluno para anotar elogios, ocorrências ou contatos com a família.</p>'}</div>
+    </div>`;
+}
+
+function telaTurmas() {
+  const linhas = turmasOrd().map(t => `<tr class="clicavel" data-act="filtrarTurma" data-id="${t.id}">
+    <td><b>${esc(t.nome)}</b></td><td>${esc(t.disciplina || '')}</td><td>${esc(t.ano || '')}</td>
+    <td class="num">${alunosDaTurma(t.id).length}</td><td class="num">${db.avaliacoes.filter(a => a.turmaId === t.id).length}</td>
+    <td class="acoes"><button class="btn peq" data-act="editarTurma" data-id="${t.id}">Editar</button></td></tr>`).join('');
+  return `${avisoLocal()}<div class="topo"><h1>Turmas</h1><button class="btn primario" data-act="novaTurma">+ Nova turma</button></div>
+    ${db.turmas.length ? `<div class="card sem-pad"><table><thead><tr><th>Turma</th><th>Disciplina</th><th>Ano letivo</th><th class="num">Alunos ativos</th><th class="num">Avaliações</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>`
+      : '<div class="card vazio"><p>Nenhuma turma cadastrada.</p></div>'}`;
+}
+
+function filtrarAlunos() {
+  const b = ui.busca.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return db.alunos.filter(a => {
+    if (ui.filtroTurma === '__sem' ? a.turmaId && turma(a.turmaId) : ui.filtroTurma && a.turmaId !== ui.filtroTurma) return false;
+    if (ui.filtroStatus === 'ativos' && a.ativo === false) return false;
+    if (ui.filtroStatus === 'inativos' && a.ativo !== false) return false;
+    if (b && !`${a.nome} ${a.matricula || ''} ${a.email || ''}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(b)) return false;
+    return true;
+  }).sort(porNome);
+}
+function linhasAlunos() {
+  const lista = filtrarAlunos();
+  if (!lista.length) return `<tr><td colspan="6" class="muted" style="text-align:center;padding:30px">Nenhum aluno encontrado.</td></tr>`;
+  return lista.map(a => {
+    const s = situacao(a.id);
+    return `<tr class="clicavel" data-act="abrirAluno" data-id="${a.id}">
+      <td><b>${esc(a.nome)}</b>${a.ativo === false ? ' <span class="badge neutro">inativo</span>' : ''}</td>
+      <td>${esc(a.matricula || '')}</td><td>${esc(nomeTurma(a.turmaId))}</td>
+      <td class="num">${badgeMedia(s.m)}</td><td class="num">${badgeFreq(s.f)}</td>
+      <td class="acoes"><button class="btn peq" data-act="editarAluno" data-id="${a.id}">Editar</button></td></tr>`;
+  }).join('');
+}
+function telaAlunos() {
+  return `${avisoLocal()}<div class="topo"><h1>Alunos</h1>
+      <button class="btn" data-act="importarAlunos">Importar lista</button><button class="btn primario" data-act="novoAluno">+ Novo aluno</button></div>
+    <div class="barra">
+      <input id="busca" type="search" placeholder="Buscar por nome, matrícula ou e-mail" value="${esc(ui.busca)}" style="min-width:280px">
+      <select data-chg="filtroTurma">${opcoesTurma(ui.filtroTurma, {todas: true, semTurma: true})}</select>
+      <select data-chg="filtroStatus">${[['ativos', 'Ativos'], ['inativos', 'Inativos'], ['todos', 'Todos']].map(([v, r]) => `<option value="${v}" ${ui.filtroStatus === v ? 'selected' : ''}>${r}</option>`).join('')}</select>
+      <span class="muted" id="contagem">${filtrarAlunos().length} aluno(s)</span>
+    </div>
+    <div class="card sem-pad"><table><thead><tr><th>Nome</th><th>Matrícula</th><th>Turma</th><th class="num">Média geral</th><th class="num">Frequência</th><th></th></tr></thead>
+    <tbody id="tbAlunos">${linhasAlunos()}</tbody></table></div>`;
+}
+
+function telaAluno(id) {
+  const a = aluno(id);
+  if (!a) return '<div class="card vazio"><p>Aluno não encontrado.</p><a href="#alunos">Voltar para alunos</a></div>';
+  const s = situacao(id), tid = a.turmaId;
+  let idade = '';
+  if (a.nascimento) { const n = new Date(a.nascimento + 'T12:00'), h = new Date(); idade = h.getFullYear() - n.getFullYear() - ((h.getMonth() < n.getMonth() || (h.getMonth() === n.getMonth() && h.getDate() < n.getDate())) ? 1 : 0); }
+  const info = [['Matrícula', a.matricula], ['Nascimento', a.nascimento ? `${fmtData(a.nascimento)} (${idade} anos)` : ''], ['E-mail', a.email],
+    ['Responsável', a.responsavel], ['Telefone do responsável', a.telResponsavel]]
+    .map(([r, v]) => `<div><small>${r}</small>${esc(v) || '<span class="muted">—</span>'}</div>`).join('');
+  let blocoNotas = '';
+  for (let b = 1; b <= db.config.bimestres; b++) {
+    const avs = tid ? avaliacoesDe(tid, b) : [];
+    if (!avs.length) continue;
+    blocoNotas += `<tr><td colspan="3" style="background:#fafbfc"><b>${b}º bimestre</b></td><td class="num" style="background:#fafbfc">${badgeMedia(mediaBim(id, tid, b))}</td></tr>` +
+      avs.map(av => { const v = nota(av.id, id); return `<tr><td>${esc(av.nome)}</td><td class="muted">${fmtData(av.data)}</td><td class="muted">peso ${fmtNota(+av.peso || 1)}</td><td class="num">${v == null ? '<span class="muted">—</span>' : fmtNota(v) + ` <small class="muted">/ ${fmtNota(+av.max)}</small>`}</td></tr>`; }).join('');
+  }
+  const faltas = db.aulas.filter(au => au.presencas[id] === 'F' || au.presencas[id] === 'J').sort((x, y) => y.data.localeCompare(x.data));
+  const obs = db.observacoes.filter(o => o.alunoId === id).sort((x, y) => (y.data || '').localeCompare(x.data || ''));
+  return `<a href="#alunos" class="voltar">← Alunos</a>
+    <div class="topo"><h1>${esc(a.nome)} ${a.ativo === false ? '<span class="badge neutro">inativo</span>' : ''}</h1>
+      <span class="tag">${esc(nomeTurma(tid))}</span><button class="btn" data-act="editarAluno" data-id="${id}">Editar dados</button></div>
+    ${s.motivos.length ? `<div class="aviso-local" style="background:var(--ruim-2);border-color:#f3c3bf;color:var(--ruim)">Em atenção: ${s.motivos.join(' · ')}</div>` : ''}
+    <div class="kpis">
+      <div class="kpi"><b>${fmtN(s.m)}</b><small>média geral</small></div>
+      <div class="kpi"><b>${s.f.pct == null ? '—' : Math.round(s.f.pct) + '%'}</b><small>frequência</small></div>
+      <div class="kpi"><b>${s.f.f}</b><small>faltas (de ${s.f.tot} aulas)</small></div>
+      <div class="kpi"><b>${obs.length}</b><small>observações</small></div>
+    </div>
+    <div class="card"><div class="info">${info}</div>${a.obs ? `<p class="dica" style="white-space:pre-wrap">${esc(a.obs)}</p>` : ''}</div>
+    <div class="duas">
+      <div>
+        <div class="card"><h2>Notas</h2>${blocoNotas ? `<table><tbody>${blocoNotas}</tbody></table>` : '<p class="muted">Nenhuma avaliação lançada para a turma.</p>'}</div>
+        <div class="card"><h2>Faltas</h2>${faltas.length ? `<table><tbody>${faltas.map(au => `<tr><td>${fmtData(au.data)}</td><td class="muted">${esc(au.conteudo || '')}</td><td class="num">${au.presencas[id] === 'J' ? '<span class="badge aviso">justificada</span>' : '<span class="badge ruim">falta</span>'}${(+au.qtd || 1) > 1 ? ` <small class="muted">×${au.qtd}</small>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nenhuma falta registrada.</p>'}</div>
+      </div>
+      <div class="card"><h2>Observações</h2>
+        <form id="formObs" data-id="${id}" style="display:grid;gap:8px;margin-bottom:12px">
+          <div style="display:flex;gap:8px"><input type="date" name="data" value="${hoje()}" style="width:auto">
+          <select name="tipo">${TIPOS_OBS.map(t => `<option value="${t}">${ROTULO_OBS[t] || t}</option>`).join('')}</select></div>
+          <textarea name="texto" rows="3" placeholder="Escreva a observação…" required></textarea>
+          <div><button class="btn primario peq">Adicionar observação</button></div>
+        </form>
+        ${obs.length ? `<ul class="linha-tempo">${obs.map(o => `<li><span class="quando">${fmtData(o.data)}</span><span class="txt"><span class="tag t-${o.tipo}">${esc(ROTULO_OBS[o.tipo] || o.tipo)}</span><br>${esc(o.texto)}</span><button class="btn peq" title="Excluir" data-act="excluirObs" data-id="${o.id}">✕</button></li>`).join('')}</ul>` : '<p class="muted">Nenhuma observação ainda.</p>'}
+      </div>
+    </div>`;
+}
+
+function telaNotas() {
+  const tid = turmaAtual();
+  if (!tid) return semTurmas('Notas');
+  if (ui.bim > db.config.bimestres) ui.bim = 1;
+  const als = alunosDaTurma(tid), avs = avaliacoesDe(tid, ui.bim);
+  const bims = Array.from({length: db.config.bimestres}, (_, i) => i + 1);
+  const cab = avs.map(av => `<th><button class="th-av" data-act="editarAvaliacao" data-id="${av.id}" title="Editar avaliação">${esc(av.nome)}<small>${av.data ? fmtData(av.data).slice(0, 5) + ' · ' : ''}peso ${fmtNota(+av.peso || 1)} · 0–${fmtNota(+av.max)}</small></button></th>`).join('');
+  const linhas = als.map(a => `<tr><td class="col-aluno"><a href="#aluno/${a.id}">${esc(a.nome)}</a></td>
+    ${avs.map(av => `<td><input class="nota" inputmode="decimal" data-av="${av.id}" data-al="${a.id}" value="${fmtNota(nota(av.id, a.id))}"></td>`).join('')}
+    <td class="num" id="mb-${a.id}">${badgeMedia(mediaBim(a.id, tid, ui.bim))}</td><td class="num" id="mg-${a.id}">${badgeMedia(mediaGeral(a.id, tid))}</td></tr>`).join('');
+  return `${avisoLocal()}<div class="topo"><h1>Notas</h1><button class="btn primario" data-act="novaAvaliacao">+ Nova avaliação</button></div>
+    <div class="barra">${seletorTurma()}
+      <div class="seg">${bims.map(b => `<button class="${b === +ui.bim ? 'on' : ''}" data-act="bim" data-id="${b}">${b}º bim</button>`).join('')}</div>
+      <span class="muted">Digite a nota e tecle Enter para ir ao próximo aluno. Use vírgula ou ponto.</span></div>
+    ${!als.length ? '<div class="card vazio"><p>Esta turma ainda não tem alunos ativos.</p><button class="btn" data-act="importarAlunos">Importar lista de alunos</button></div>'
+      : !avs.length ? `<div class="card vazio"><p>Nenhuma avaliação no ${ui.bim}º bimestre.</p><button class="btn primario" data-act="novaAvaliacao">Criar avaliação</button></div>`
+      : `<div class="card sem-pad"><table class="grade-notas"><thead><tr><th class="col-aluno">Aluno</th>${cab}<th class="num">Média ${ui.bim}º bim</th><th class="num">Média geral</th></tr></thead><tbody>${linhas}</tbody></table></div>
+        <p class="dica">Média do bimestre = média ponderada pelos pesos (notas convertidas para 0–10). Média geral = média dos bimestres com nota. Clique no nome de uma avaliação para editá-la ou excluí-la.</p>`}`;
+}
+
+const aulaAtual = () => db.aulas.find(a => a.turmaId === ui.turmaId && a.data === ui.data);
+function telaFrequencia() {
+  const tid = turmaAtual();
+  if (!tid) return semTurmas('Frequência');
+  const aula = aulaAtual(), als = alunosDaTurma(tid);
+  const historico = db.aulas.filter(a => a.turmaId === tid).sort((x, y) => y.data.localeCompare(x.data));
+  let bloco;
+  if (!als.length) bloco = '<div class="card vazio"><p>Esta turma ainda não tem alunos ativos.</p></div>';
+  else if (!aula) bloco = `<div class="card vazio"><p>Nenhuma chamada registrada em ${fmtData(ui.data)}.</p><button class="btn primario" data-act="iniciarChamada">Iniciar chamada (todos presentes)</button></div>`;
+  else {
+    const vals = Object.entries(aula.presencas).filter(([id]) => als.some(a => a.id === id)).map(([, v]) => v);
+    const cont = s => vals.filter(v => v === s).length;
+    bloco = `<div class="card"><div class="grade2" style="grid-template-columns:3fr 1fr">
+        ${campo('Conteúdo da aula', `<input data-chg="conteudoAula" value="${esc(aula.conteudo || '')}" placeholder="Ex.: Introdução a wireframes">`)}
+        ${campo('Nº de aulas (tempos)', `<input data-chg="qtdAula" type="number" min="1" max="10" value="${+aula.qtd || 1}">`)}</div></div>
+      <div class="barra"><span class="badge ok">${cont('P')} presentes</span><span class="badge ruim">${cont('F')} faltas</span><span class="badge aviso">${cont('J')} justificadas</span>
+        <span style="flex:1"></span><button class="btn peq" data-act="todosPresentes">Marcar todos presentes</button><button class="btn peq perigo" data-act="excluirChamada">Excluir chamada</button></div>
+      <div class="card sem-pad"><table><thead><tr><th>Aluno</th><th class="num">Frequência acumulada</th><th class="acoes">P · F · J</th></tr></thead><tbody>
+      ${als.map(a => { const st = aula.presencas[a.id]; return `<tr><td><a href="#aluno/${a.id}">${esc(a.nome)}</a></td><td class="num">${badgeFreq(freq(a.id))}</td>
+        <td class="acoes"><div class="seg">${['P', 'F', 'J'].map(s => `<button class="${st === s ? 'on ' + s : ''}" data-act="marcar" data-id="${a.id}" data-st="${s}" title="${{P: 'Presente', F: 'Falta', J: 'Falta justificada'}[s]}">${s}</button>`).join('')}</div></td></tr>`; }).join('')}
+      </tbody></table></div>`;
+  }
+  return `${avisoLocal()}<div class="topo"><h1>Frequência</h1></div>
+    <div class="barra">${seletorTurma()}<input type="date" data-chg="dataAula" value="${ui.data}" style="min-width:0">
+      ${ui.data !== hoje() ? '<button class="btn peq" data-act="irHoje">Hoje</button>' : ''}</div>
+    ${bloco}
+    <div class="card"><h2>Histórico de chamadas</h2>${historico.length ? `<table><thead><tr><th>Data</th><th>Conteúdo</th><th class="num">Aulas</th><th class="num">Faltas</th></tr></thead><tbody>
+      ${historico.map(h => `<tr class="clicavel" data-act="irAula" data-id="${h.id}" ${h.data === ui.data ? 'style="background:var(--marca-2)"' : ''}><td>${fmtData(h.data)}</td><td>${esc(h.conteudo || '')}</td><td class="num">${+h.qtd || 1}</td><td class="num">${Object.values(h.presencas).filter(v => v === 'F').length}</td></tr>`).join('')}
+      </tbody></table>` : '<p class="muted">Nenhuma chamada registrada nesta turma.</p>'}
+      <p class="dica">J = falta justificada. ${db.config.justificadaContaFalta ? 'Ela conta como falta no cálculo de frequência.' : 'Ela não conta como falta no cálculo de frequência.'} (Ajuste em Configurações.)</p></div>`;
+}
+
+function telaConfig() {
+  const c = db.config;
+  return `${avisoLocal()}<div class="topo"><h1>Configurações</h1></div>
+    <div class="card"><h2>Critérios</h2><div class="grade2">
+      ${campo('Nome da escola (aparece no painel)', `<input data-chg="cfg" name="escola" value="${esc(c.escola)}">`)}
+      ${campo('Períodos por ano', `<select data-chg="cfg" name="bimestres">${[2, 3, 4].map(n => `<option value="${n}" ${+c.bimestres === n ? 'selected' : ''}>${n} (${{2: 'semestres', 3: 'trimestres', 4: 'bimestres'}[n]})</option>`).join('')}</select>`)}
+      ${campo('Média mínima para aprovação', `<input data-chg="cfg" name="mediaMin" inputmode="decimal" value="${fmtNota(+c.mediaMin)}">`)}
+      ${campo('Frequência mínima (%)', `<input data-chg="cfg" name="freqMin" inputmode="numeric" value="${c.freqMin}">`)}
+      <label class="campo check span2"><input type="checkbox" data-chg="cfg" name="justificadaContaFalta" ${c.justificadaContaFalta ? 'checked' : ''}> Falta justificada (J) conta como falta na frequência</label>
+    </div></div>
+    <div class="card"><h2>Backup e exportação</h2>
+      <p class="muted" style="margin-top:0">${modo === 'servidor' ? 'Os dados ficam no arquivo <b>dados.json</b>, na pasta do app. Um backup automático por dia é guardado na pasta <b>backups</b>.' : 'Os dados estão guardados só neste navegador. Faça backups com frequência.'}</p>
+      <div class="barra"><button class="btn" data-act="exportarCsv">Exportar boletim (Excel/CSV)</button><button class="btn" data-act="exportarJson">Baixar backup (.json)</button><button class="btn" data-act="importarJson">Restaurar backup…</button></div></div>
+    <div class="card perigo-card"><h2>Apagar todos os dados</h2><p class="muted" style="margin-top:0">Remove turmas, alunos, notas, chamadas e observações. Baixe um backup antes.</p>
+      <button class="btn perigo" data-act="apagarTudo">Apagar tudo</button></div>`;
+}
+
+/* ================= roteamento ================= */
+const telas = {painel: telaPainel, turmas: telaTurmas, alunos: telaAlunos, aluno: telaAluno, notas: telaNotas, frequencia: telaFrequencia, config: telaConfig, projetos: telaProjetos, projeto: telaProjetoAluno};
+function render() {
+  cacheAlertas = null;
+  const [rota, param] = (location.hash.slice(1) || 'painel').split('/');
+  const tela = telas[rota] || telaPainel;
+  const ativa = {aluno: 'alunos', projeto: 'projetos'}[rota] || rota;
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('ativo', a.dataset.rota === ativa));
+  $('#conteudo').innerHTML = tela(param);
+  $('#contAlertas').textContent = alertasAbertos().length || '';
+}
+function ir(hash) { if (location.hash === '#' + hash) render(); else location.hash = hash; }
+window.addEventListener('hashchange', () => { render(); $('main').scrollTop = 0; });
+
+/* ================= modal ================= */
+let modalSalvar = null, modalExcluir = null;
+function abrirModal(titulo, corpo, onSalvar, onExcluir) {
+  $('#modalTitulo').textContent = titulo;
+  $('#modalCorpo').innerHTML = corpo;
+  modalSalvar = onSalvar; modalExcluir = onExcluir || null;
+  $('#modalExcluir').hidden = !onExcluir;
+  $('#modal').showModal();
+  $('#modalCorpo').querySelector('input,select,textarea')?.focus();
+}
+function concluirModal() { $('#modal').close(); salvar(); render(); }
+$('#modalForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const obrig = [...e.target.querySelectorAll('[required]')].find(el => !el.value.trim());
+  if (obrig) { obrig.focus(); toast('Preencha os campos obrigatórios', true); return; }
+  if (modalSalvar(limpar(Object.fromEntries(new FormData(e.target)))) !== false) concluirModal();
+});
+$('#modalCancelar').onclick = () => $('#modal').close();
+$('#modalExcluir').onclick = () => { if (modalExcluir() !== false) concluirModal(); };
+
+/* ================= formulários ================= */
+function formTurma(t = {}) {
+  return `<div class="grade2">
+    ${campo('Nome da turma *', inp('nome', t.nome, 'required placeholder="Ex.: 2º EM A"'), 'span2')}
+    ${campo('Disciplina', inp('disciplina', t.disciplina, 'placeholder="Ex.: Design Digital"'))}
+    ${campo('Ano letivo', inp('ano', t.ano || new Date().getFullYear(), 'inputmode="numeric"'))}
+    ${campo('Observações', `<textarea name="obs" rows="2">${esc(t.obs)}</textarea>`, 'span2')}</div>`;
+}
+function formAluno(a) {
+  return `<div class="grade2">
+    ${campo('Nome completo *', inp('nome', a.nome, 'required'), 'span2')}
+    ${campo('Turma', `<select name="turmaId">${opcoesTurma(a.turmaId, {semTurma: true})}</select>`)}
+    ${campo('Matrícula / RA', inp('matricula', a.matricula))}
+    ${campo('Data de nascimento', inp('nascimento', a.nascimento, 'type="date"'))}
+    ${campo('E-mail', inp('email', a.email, 'type="email"'))}
+    ${campo('Responsável', inp('responsavel', a.responsavel))}
+    ${campo('Telefone do responsável', inp('telResponsavel', a.telResponsavel, 'type="tel"'))}
+    ${campo('Observações gerais (saúde, necessidades, etc.)', `<textarea name="obs" rows="3">${esc(a.obs)}</textarea>`, 'span2')}
+    <label class="campo check span2"><input type="checkbox" name="ativo" ${a.ativo !== false ? 'checked' : ''}> Aluno ativo (desmarque para transferidos ou desistentes)</label></div>`;
+}
+function formAvaliacao(av) {
+  return `<div class="grade2">
+    ${campo('Nome da avaliação *', inp('nome', av.nome, 'required placeholder="Ex.: Prova 1, Projeto, Seminário"'), 'span2')}
+    ${campo('Bimestre', `<select name="bimestre">${Array.from({length: db.config.bimestres}, (_, i) => i + 1).map(b => `<option value="${b}" ${+av.bimestre === b ? 'selected' : ''}>${b}º</option>`).join('')}</select>`)}
+    ${campo('Data', inp('data', av.data, 'type="date"'))}
+    ${campo('Peso', inp('peso', fmtNota(+av.peso || 1), 'inputmode="decimal"'))}
+    ${campo('Nota máxima', inp('max', fmtNota(+av.max || 10), 'inputmode="decimal"'))}</div>`;
+}
+function dadosAvaliacao(d) {
+  const peso = parseNum(d.peso), max = parseNum(d.max);
+  if (!(peso > 0) || !(max > 0)) { toast('Peso e nota máxima precisam ser números maiores que zero', true); return null; }
+  return {nome: d.nome, bimestre: +d.bimestre, data: d.data, peso, max};
+}
+
+/* ================= exclusões ================= */
+function excluirTurma(id) {
+  const avIds = new Set(db.avaliacoes.filter(a => a.turmaId === id).map(a => a.id));
+  for (const k of Object.keys(db.notas)) if (avIds.has(k.split('|')[0])) delete db.notas[k];
+  db.avaliacoes = db.avaliacoes.filter(a => a.turmaId !== id);
+  db.aulas = db.aulas.filter(a => a.turmaId !== id);
+  db.alunos.forEach(a => { if (a.turmaId === id) a.turmaId = null; });
+  db.turmas = db.turmas.filter(t => t.id !== id);
+}
+function excluirAluno(id) {
+  for (const k of Object.keys(db.notas)) if (k.endsWith('|' + id)) delete db.notas[k];
+  db.aulas.forEach(au => delete au.presencas[id]);
+  db.observacoes = db.observacoes.filter(o => o.alunoId !== id);
+  db.versoes = db.versoes.filter(v => v.alunoId !== id);
+  db.avaliacoesProj = db.avaliacoesProj.filter(v => v.alunoId !== id);
+  db.alunos = db.alunos.filter(a => a.id !== id);
+}
+
+/* ================= ações ================= */
+const acoes = {
+  novaTurma: () => abrirModal('Nova turma', formTurma(), d => {
+    const t = {id: uid(), ...d}; db.turmas.push(t); ui.turmaId = t.id; toast('Turma criada');
+  }),
+  editarTurma: id => { const t = turma(id); abrirModal('Editar turma', formTurma(t), d => { Object.assign(t, d); toast('Turma atualizada'); }, () => {
+    const n = db.alunos.filter(a => a.turmaId === id).length;
+    if (!confirm(`Excluir a turma "${t.nome}"?\n\nAs avaliações, notas e chamadas desta turma serão apagadas.${n ? `\n${n} aluno(s) ficarão "sem turma" (não são apagados).` : ''}`)) return false;
+    excluirTurma(id); toast('Turma excluída');
+  }); },
+  filtrarTurma: id => { ui.filtroTurma = id; ui.turmaId = id; ir('alunos'); },
+  novoAluno: () => {
+    const tid = ui.filtroTurma && ui.filtroTurma !== '__sem' ? ui.filtroTurma : turmaAtual();
+    abrirModal('Novo aluno', formAluno({turmaId: tid}), d => {
+      db.alunos.push({id: uid(), ...d, turmaId: d.turmaId || null, ativo: d.ativo === 'on'}); toast('Aluno cadastrado');
+    });
+  },
+  editarAluno: id => { const a = aluno(id); abrirModal('Editar aluno', formAluno(a), d => { Object.assign(a, d, {turmaId: d.turmaId || null, ativo: d.ativo === 'on'}); toast('Dados atualizados'); }, () => {
+    if (!confirm(`Excluir ${a.nome} e todas as suas notas, presenças e observações?\n\nSe o aluno foi transferido, prefira desmarcar "Aluno ativo".`)) return false;
+    excluirAluno(id); toast('Aluno excluído'); if (location.hash.startsWith('#aluno/')) location.hash = 'alunos';
+  }); },
+  abrirAluno: id => ir('aluno/' + id),
+  importarAlunos: () => {
+    if (!db.turmas.length) { toast('Crie uma turma primeiro', true); return; }
+    const tid = ui.filtroTurma && ui.filtroTurma !== '__sem' ? ui.filtroTurma : turmaAtual();
+    abrirModal('Importar lista de alunos', `${campo('Turma', `<select name="turmaId">${opcoesTurma(tid)}</select>`)}
+      <div style="height:10px"></div>${campo('Cole a lista: um aluno por linha', `<textarea name="lista" rows="10" placeholder="Ana Souza&#10;Bruno Lima;2026001;bruno@email.com"></textarea>`)}
+      <p class="dica">Pode colar uma coluna de nomes do Excel ou Google Planilhas. Para incluir mais dados, use colunas na ordem <b>Nome · Matrícula · E-mail</b> (separadas por tabulação ou ponto e vírgula). Nomes que já existem na turma são ignorados.</p>`, d => {
+      const linhas = (d.lista || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!linhas.length) { toast('Cole pelo menos um nome', true); return false; }
+      const existentes = new Set(db.alunos.filter(a => a.turmaId === d.turmaId).map(a => a.nome.toLowerCase()));
+      let n = 0, rep = 0;
+      for (const l of linhas) {
+        const sep = l.includes('\t') ? '\t' : l.includes(';') ? ';' : null;
+        const [nome, matricula = '', email = ''] = (sep ? l.split(sep) : [l]).map(s => s.trim());
+        if (!nome || /^(nome|aluno|nome do aluno)$/i.test(nome)) continue;
+        if (existentes.has(nome.toLowerCase())) { rep++; continue; }
+        existentes.add(nome.toLowerCase());
+        db.alunos.push({id: uid(), nome, matricula, email, turmaId: d.turmaId, ativo: true}); n++;
+      }
+      toast(`${n} aluno(s) importado(s)${rep ? `, ${rep} já existiam` : ''}`);
+    });
+  },
+  bim: id => { ui.bim = +id; render(); },
+  novaAvaliacao: () => {
+    if (!turmaAtual()) { toast('Crie uma turma primeiro', true); return; }
+    abrirModal(`Nova avaliação · ${nomeTurma(ui.turmaId)}`, formAvaliacao({bimestre: ui.bim, data: hoje()}), d => {
+      const av = dadosAvaliacao(d); if (!av) return false;
+      db.avaliacoes.push({id: uid(), turmaId: ui.turmaId, ...av}); ui.bim = av.bimestre; toast('Avaliação criada');
+    });
+  },
+  editarAvaliacao: id => { const av = db.avaliacoes.find(a => a.id === id); abrirModal('Editar avaliação', formAvaliacao(av), d => {
+    const novo = dadosAvaliacao(d); if (!novo) return false; Object.assign(av, novo); toast('Avaliação atualizada');
+  }, () => {
+    if (!confirm(`Excluir a avaliação "${av.nome}" e todas as notas lançadas nela?`)) return false;
+    for (const k of Object.keys(db.notas)) if (k.startsWith(id + '|')) delete db.notas[k];
+    db.avaliacoes = db.avaliacoes.filter(a => a.id !== id); toast('Avaliação excluída');
+  }); },
+  irChamada: () => { ui.data = hoje(); ir('frequencia'); },
+  irHoje: () => { ui.data = hoje(); render(); },
+  irAula: id => { const au = db.aulas.find(a => a.id === id); ui.data = au.data; ui.turmaId = au.turmaId; render(); $('main').scrollTop = 0; },
+  iniciarChamada: () => {
+    const presencas = {}; alunosDaTurma(ui.turmaId).forEach(a => presencas[a.id] = 'P');
+    db.aulas.push({id: uid(), turmaId: ui.turmaId, data: ui.data, conteudo: '', qtd: 1, presencas}); salvar(); render();
+  },
+  marcar: (id, el) => { aulaAtual().presencas[id] = el.dataset.st; salvar(); render(); },
+  todosPresentes: () => { const au = aulaAtual(); alunosDaTurma(ui.turmaId).forEach(a => au.presencas[a.id] = 'P'); salvar(); render(); },
+  excluirChamada: () => { if (!confirm(`Excluir a chamada de ${fmtData(ui.data)}?`)) return; const au = aulaAtual(); db.aulas = db.aulas.filter(a => a !== au); salvar(); render(); },
+  excluirObs: id => { if (!confirm('Excluir esta observação?')) return; db.observacoes = db.observacoes.filter(o => o.id !== id); salvar(); render(); },
+  exportarJson: () => baixar(`gestao-alunos-backup-${hoje()}.json`, JSON.stringify(db, null, 2), 'application/json'),
+  importarJson: () => $('#arquivoImport').click(),
+  exportarCsv: () => {
+    const B = db.config.bimestres, n = v => v == null ? '' : v.toFixed(1).replace('.', ',');
+    const cab = ['Turma', 'Aluno', 'Matrícula', 'Situação', ...Array.from({length: B}, (_, i) => `Média ${i + 1}º`), 'Média geral', 'Aulas', 'Faltas', 'Frequência %', 'Alerta'];
+    const linhas = db.alunos.slice().sort((a, b) => nomeTurma(a.turmaId).localeCompare(nomeTurma(b.turmaId), 'pt-BR') || porNome(a, b)).map(a => {
+      const s = situacao(a.id);
+      return [nomeTurma(a.turmaId), a.nome, a.matricula || '', a.ativo === false ? 'Inativo' : 'Ativo',
+        ...Array.from({length: B}, (_, i) => n(a.turmaId ? mediaBim(a.id, a.turmaId, i + 1) : null)), n(s.m), s.f.tot, s.f.f, s.f.pct == null ? '' : Math.round(s.f.pct), s.motivos.join(' / ')];
+    });
+    const csv = [cab, ...linhas].map(l => l.map(c => { c = String(c ?? ''); return /[";\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';')).join('\r\n');
+    baixar(`boletim-${hoje()}.csv`, '﻿' + csv, 'text/csv;charset=utf-8');
+  },
+  apagarTudo: () => {
+    const r = prompt('Isso apaga TODOS os dados. Para confirmar, digite APAGAR');
+    if (r !== 'APAGAR') return;
+    db = PADRAO(); salvar(); ir('painel'); toast('Todos os dados foram apagados');
+  }
+};
+
+/* ================= eventos ================= */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || !acoes[el.dataset.act]) return;
+  e.preventDefault(); e.stopPropagation();
+  acoes[el.dataset.act](el.dataset.id, el);
+});
+const mudancas = {
+  turma: el => { ui.turmaId = el.value; render(); },
+  filtroTurma: el => { ui.filtroTurma = el.value; render(); },
+  filtroStatus: el => { ui.filtroStatus = el.value; render(); },
+  dataAula: el => { if (el.value) { ui.data = el.value; render(); } },
+  conteudoAula: el => { aulaAtual().conteudo = el.value.trim(); salvar(); },
+  qtdAula: el => { const q = Math.max(1, Math.min(10, parseInt(el.value) || 1)); el.value = q; aulaAtual().qtd = q; salvar(); },
+  cfg: el => {
+    let v = el.type === 'checkbox' ? el.checked : el.value.trim();
+    if (['bimestres', 'mediaMin', 'freqMin'].includes(el.name)) { v = parseNum(v); if (v == null || isNaN(v) || v < 0) { toast('Valor inválido', true); return; } }
+    db.config[el.name] = v; salvar(); toast('Configuração salva');
+  }
+};
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.classList.contains('nota')) return mudarNota(el);
+  const f = mudancas[el.dataset.chg]; if (f) f(el);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'busca') { ui.busca = e.target.value; $('#tbAlunos').innerHTML = linhasAlunos(); $('#contagem').textContent = filtrarAlunos().length + ' aluno(s)'; }
+});
+document.addEventListener('keydown', e => {
+  const el = e.target;
+  if (el.classList?.contains('nota') && (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    e.preventDefault();
+    const col = [...document.querySelectorAll(`.nota[data-av="${el.dataset.av}"]`)];
+    const prox = col[col.indexOf(el) + ((e.key === 'ArrowUp' || (e.key === 'Enter' && e.shiftKey)) ? -1 : 1)];
+    if (prox) { prox.focus(); prox.select(); } else el.blur();
+  }
+});
+document.addEventListener('focusin', e => { if (e.target.classList?.contains('nota')) e.target.select(); });
+function mudarNota(el) {
+  const av = db.avaliacoes.find(a => a.id === el.dataset.av), al = el.dataset.al, k = av.id + '|' + al, v = parseNum(el.value);
+  if (v === null) delete db.notas[k];
+  else if (isNaN(v) || v < 0 || v > av.max) { el.classList.add('invalido'); toast(`Nota inválida: use um número de 0 a ${fmtNota(+av.max)}`, true); return; }
+  else { db.notas[k] = v; el.value = fmtNota(v); }
+  el.classList.remove('invalido');
+  $('#mb-' + al).innerHTML = badgeMedia(mediaBim(al, av.turmaId, ui.bim));
+  $('#mg-' + al).innerHTML = badgeMedia(mediaGeral(al, av.turmaId));
+  salvar();
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'formObs') return;
+  e.preventDefault();
+  const d = limpar(Object.fromEntries(new FormData(e.target)));
+  if (!d.texto) return toast('Escreva a observação', true);
+  db.observacoes.push({id: uid(), alunoId: e.target.dataset.id, data: d.data || hoje(), tipo: d.tipo, texto: d.texto});
+  salvar(); render(); toast('Observação adicionada');
+});
+$('#arquivoImport').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.turmas) || !Array.isArray(d.alunos)) throw new Error('formato');
+    if (!confirm(`Restaurar o backup "${f.name}"?\n\n${d.turmas.length} turma(s) e ${d.alunos.length} aluno(s). Os dados atuais serão substituídos.`)) return;
+    db = normalizar(d); salvar(); ir('painel'); toast('Backup restaurado');
+  } catch { toast('Arquivo inválido: escolha um backup .json deste app', true); }
+});
+
+/* =====================================================================
+   PROJETOS: arquivos de gestão de produto exportados pelo app do aluno
+   ===================================================================== */
+const FORMATO_ALUNO = 'gestao-produtos-aluno';
+const SAL_SELO = 'gp-selo-v1|';
+const NIVEIS = ['Insuficiente', 'Em desenvolvimento', 'Adequado', 'Excelente'];
+const PRODUTOS = {individual: 'Projeto individual', expo: 'Expo Tech'};
+
+function rubricasPadrao() {
+  const montar = (nome, lista) => ({id: uid(), nome, criterios: lista.map(([n, peso, descricao]) => ({id: uid(), nome: n, peso, descricao}))});
+  return [
+    montar('Design (UX/UI)', [
+      ['Pesquisa e fontes confiáveis', 1, 'Pesquisas com objetivo, achados e fontes confiáveis citadas com link'],
+      ['Matriz CSD', 1, 'Certezas, suposições e dúvidas coerentes; suposições e dúvidas investigadas'],
+      ['Benchmark', 1, 'Concorrentes e referências analisados, com oportunidades identificadas'],
+      ['Personas e mapa de empatia', 1, 'Baseados na pesquisa, com dores e ganhos claros'],
+      ['Jornada do usuário', 1, 'Etapas com ações, emoções, dores e oportunidades'],
+      ['Protótipo e UI', 2, 'Wireframes, protótipo navegável e telas de UI com decisões justificadas'],
+      ['Design system', 1.5, 'Cores, tipografia, espaçamentos e componentes definidos e aplicados'],
+      ['Testes de usuário', 1.5, 'Rodadas de teste com roteiro, achados e mudanças aplicadas']
+    ]),
+    montar('Gestão de produto', [
+      ['Proposta de valor', 1, 'Problema, público, solução e canvas de proposta de valor coerentes entre si'],
+      ['PM Canvas', 1.5, 'Justificativa, objetivo SMART, benefícios, requisitos, premissas, restrições, equipe, linha do tempo e custos'],
+      ['Stakeholders', 1, 'Mapeados com interesse, influência, expectativas e forma de atendimento'],
+      ['Mapa de features', 1, 'Features core, adjacentes e transformacionais ligadas às entregas de valor'],
+      ['Backlog', 2, 'Épicos e histórias no formato correto, com critérios de aceite'],
+      ['Priorização e estimativa', 1, 'Prioridades coerentes (MoSCoW) e histórias estimadas'],
+      ['Entregas de valor', 1.5, 'Grupos de entrega que geram valor claro para os stakeholders'],
+      ['Planejamento de sprints', 1.5, 'Objetivos claros, escopo realista, resultado e retrospectivas'],
+      ['Riscos e mitigação', 1, 'Riscos relevantes com planos de mitigação e contingência'],
+      ['Constância (diário de bordo)', 0.5, 'Registros frequentes do trabalho']
+    ])
+  ];
+}
+function hash53(str, seed) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0');
+}
+function verificarSelo(arq) { const {selo, ...resto} = arq; const s = SAL_SELO + JSON.stringify(resto); return !!selo && hash53(s, 1) + hash53(s, 7) === selo; }
+
+const normTxt = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const fmtDataHora = s => { if (!s) return ''; const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); };
+const arr = x => Array.isArray(x) ? x : [];
+const dataVersao = v => v.arquivo.ultimaExportacao || v.importadoEm;
+const versoesDe = alId => db.versoes.filter(v => v.alunoId === alId).sort((a, b) => dataVersao(a).localeCompare(dataVersao(b)));
+const ultimaVersao = alId => versoesDe(alId).at(-1);
+const prodDe = (v, k) => (v && v.arquivo.produtos && v.arquivo.produtos[k]) || {};
+const rubrica = id => db.rubricas.find(r => r.id === id) || db.rubricas[0];
+function acharAlunoPorInfo(info) {
+  info = info || {};
+  if (info.matricula) { const m = normTxt(info.matricula); const a = db.alunos.find(x => x.matricula && normTxt(x.matricula) === m); if (a) return a.id; }
+  const n = normTxt(info.nome);
+  return n ? (db.alunos.find(x => normTxt(x.nome) === n)?.id || '') : '';
+}
+function resumoProduto(p) {
+  const H = arr(p.historias);
+  const pm = p.pmCanvas || {};
+  return {'Blocos do PM Canvas': Object.values(pm).filter(v => String(v || '').trim()).length, 'Stakeholders': arr(p.stakeholders).length,
+    'Riscos': arr(p.riscos).length, 'Features': arr(p.features).length, 'Pesquisas': arr(p.pesquisas).length,
+    'Itens da matriz CSD': arr(p.csd).length, 'Benchmarks': arr(p.benchmark).length, 'Personas': arr(p.personas).length,
+    'Mapas de empatia': arr(p.empatia).length, 'Jornadas': arr(p.jornadas).length, 'Protótipos e telas': arr(p.design).length,
+    'Design system': arr(p.designSystem).length, 'Testes de usuário': arr(p.testes).length,
+    'Épicos': arr(p.epicos).length, 'Histórias': H.length, 'Histórias feitas': H.filter(h => h.status === 'Feito').length,
+    'Entregas de valor': arr(p.entregas).length, 'Sprints': arr(p.sprints).length, 'Registros no diário': arr(p.diario).length};
+}
+
+/* ---------- alertas de cola ---------- */
+const CHAVES_IGNORADAS = /^(id|.*Id|.*Ids|link|evidencia|data|inicio|fim|dataPrevista|grupo)$/;
+function textosProduto(p) {
+  const out = [];
+  (function rec(v, k) {
+    if (k && CHAVES_IGNORADAS.test(k)) return;
+    if (typeof v === 'string') { if (v.trim().length >= 15) out.push(v); }
+    else if (Array.isArray(v)) v.forEach(x => rec(x, ''));
+    else if (v && typeof v === 'object') for (const kk in v) rec(v[kk], kk);
+  })(p, '');
+  return out;
+}
+function shinglesDe(textos) {
+  const s = new Set();
+  for (const t of textos) { const w = normTxt(t).split(' ').filter(Boolean); for (let i = 0; i + 2 < w.length; i++) s.add(w[i] + ' ' + w[i + 1] + ' ' + w[i + 2]); }
+  return s;
+}
+function trechosIguais(ta, tb) {
+  const m = new Map(); ta.forEach(t => { const n = normTxt(t); if (n.length >= 30) m.set(n, t); });
+  const out = [], vistos = new Set();
+  tb.forEach(t => { const n = normTxt(t); if (n.length >= 30 && m.has(n) && !vistos.has(n)) { vistos.add(n); out.push(m.get(n)); } });
+  return out;
+}
+let cacheAlertas = null;
+function calcularAlertas() {
+  if (cacheAlertas) return cacheAlertas;
+  const ult = db.alunos.map(a => ({a, v: ultimaVersao(a.id)})).filter(x => x.v);
+  const out = [];
+  const porProj = {};
+  ult.forEach(x => { const k = x.v.arquivo.projetoId; if (k) (porProj[k] = porProj[k] || []).push(x); });
+  for (const k in porProj) {
+    const g = porProj[k];
+    if (g.length > 1) out.push({chave: 'proj|' + g.map(x => x.a.id).sort().join(','), nivel: 'alta', titulo: 'Mesmo arquivo de origem', alunos: g.map(x => x.a.id),
+      texto: 'Os arquivos destes alunos nasceram do mesmo projeto (mesmo identificador interno). Isso acontece quando um aluno passa o próprio arquivo para outro, que troca o nome e continua a partir dele.'});
+  }
+  ult.forEach(x => {
+    if (!x.v.seloOk || x.v.arquivo.alteradoExternamente) out.push({chave: 'selo|' + x.a.id + '|' + x.v.id, nivel: 'media', titulo: 'Arquivo alterado fora da plataforma', alunos: [x.a.id],
+      texto: !x.v.seloOk ? 'O arquivo entregue foi editado fora do app (o selo de integridade não confere).' : 'Em algum momento o aluno abriu no app um arquivo que tinha sido editado fora dele.'});
+  });
+  for (const prod of ['individual', 'expo']) {
+    const itens = ult.map(x => { const p = prodDe(x.v, prod), t = textosProduto(p); return {x, t, sh: shinglesDe(t), grupo: prod === 'expo' ? normTxt(p.grupo && p.grupo.codigo) : ''}; }).filter(i => i.sh.size >= 25);
+    if (itens.length < 2) continue;
+    // frases que aparecem em muitos projetos (ex.: "como cliente quero") não contam como cópia
+    // conta cada projeto de origem uma vez só, para cópias do mesmo arquivo não "esconderem" a cópia
+    const origens = new Map();
+    itens.forEach(i => { const k = i.x.v.arquivo.projetoId || i.x.a.id; origens.set(k, new Set([...(origens.get(k) || []), ...i.sh])); });
+    const df = new Map(); origens.forEach(sh => sh.forEach(s => df.set(s, (df.get(s) || 0) + 1)));
+    const lim = Math.max(3, Math.ceil(origens.size * 0.3));
+    itens.forEach(i => { i.f = new Set([...i.sh].filter(s => df.get(s) <= lim)); });
+    for (let i = 0; i < itens.length; i++) for (let j = i + 1; j < itens.length; j++) {
+      const A = itens[i], B = itens[j];
+      if (A.x.v.arquivo.projetoId && A.x.v.arquivo.projetoId === B.x.v.arquivo.projetoId) continue;
+      const menor = Math.min(A.f.size, B.f.size); if (menor < 20) continue;
+      const [p, q] = A.f.size < B.f.size ? [A.f, B.f] : [B.f, A.f];
+      let inter = 0; p.forEach(s => { if (q.has(s)) inter++; });
+      const sim = inter / menor, mesmoGrupo = prod === 'expo' && A.grupo && A.grupo === B.grupo;
+      if (sim < (mesmoGrupo ? 0.8 : 0.35)) continue;
+      out.push({chave: `sim|${prod}|${[A.x.a.id, B.x.a.id].sort().join(',')}`, nivel: sim >= 0.6 ? 'alta' : 'media', titulo: 'Textos muito parecidos · ' + PRODUTOS[prod],
+        alunos: [A.x.a.id, B.x.a.id], sim, produto: prod, trechos: trechosIguais(A.t, B.t).slice(0, 5),
+        texto: (mesmoGrupo ? 'Os dois são do mesmo grupo, então parte da semelhança é esperada, mas cada integrante deveria fazer a própria gestão. ' : '') +
+          `${Math.round(sim * 100)}% dos trechos do menor dos dois projetos aparecem também no outro (sem contar frases comuns à turma toda).`});
+    }
+  }
+  const ord = {alta: 0, media: 1};
+  out.sort((a, b) => ord[a.nivel] - ord[b.nivel] || (b.sim || 0) - (a.sim || 0));
+  return cacheAlertas = out;
+}
+const alertasAbertos = () => calcularAlertas().filter(a => !db.alertasVistos[a.chave]);
+function cardAlerta(al) {
+  const visto = db.alertasVistos[al.chave];
+  return `<div class="card alerta-card ${al.nivel} ${visto ? 'visto' : ''}">
+    <div class="topo" style="margin:0 0 6px"><h2 style="margin:0">${al.nivel === 'alta' ? '<span class="badge ruim">Atenção alta</span>' : '<span class="badge aviso">Verificar</span>'} ${esc(al.titulo)}${al.sim ? ` · ${Math.round(al.sim * 100)}%` : ''}</h2>
+      <button class="btn peq" data-act="alternarAlerta" data-id="${esc(al.chave)}">${visto ? 'Reabrir' : 'Marcar como verificado'}</button></div>
+    <p style="margin:0 0 6px">${al.alunos.map(id => `<a href="#projeto/${id}"><b>${esc(aluno(id)?.nome || '?')}</b></a> <span class="muted">(${esc(nomeTurma(aluno(id)?.turmaId))})</span>`).join(' &nbsp;↔&nbsp; ')}</p>
+    <p class="muted" style="margin:0">${esc(al.texto)}</p>
+    ${al.trechos && al.trechos.length ? `<details><summary>${al.trechos.length} trecho(s) idêntico(s)</summary><ul>${al.trechos.map(t => `<li>“${esc(t.slice(0, 220))}${t.length > 220 ? '…' : ''}”</li>`).join('')}</ul></details>` : ''}</div>`;
+}
+
+/* ---------- telas ---------- */
+function telaProjetos() {
+  if (!['alunos', 'alertas', 'rubricas'].includes(ui.abaProj)) ui.abaProj = 'alunos';
+  const n = alertasAbertos().length;
+  const abas = [['alunos', 'Alunos e arquivos'], ['alertas', 'Alertas de cola' + (n ? ` (${n})` : '')], ['rubricas', 'Rubricas']];
+  const corpo = ui.abaProj === 'alertas' ? abaAlertas() : ui.abaProj === 'rubricas' ? abaRubricas() : abaAlunosProj();
+  return `${avisoLocal()}<div class="topo"><h1>Projetos dos alunos</h1>
+      <a class="btn" href="aluno.html" download="App do aluno - Gestao de Produto.html" title="Arquivo para distribuir aos alunos">Baixar app do aluno</a>
+      <button class="btn primario" data-act="importarProjetos">Importar arquivos dos alunos</button></div>
+    <div class="barra"><div class="seg">${abas.map(([k, r]) => `<button class="${ui.abaProj === k ? 'on' : ''}" data-act="abaProj" data-id="${k}">${r}</button>`).join('')}</div></div>${corpo}`;
+}
+function notaUltima(alId, prod) {
+  const av = db.avaliacoesProj.filter(x => x.alunoId === alId && x.produto === prod).sort((x, y) => x.criadoEm.localeCompare(y.criadoEm)).at(-1);
+  return av ? badgeMedia(av.nota) : '<span class="muted">—</span>';
+}
+function abaAlunosProj() {
+  const tid = turmaAtual();
+  if (!tid) return '<div class="card vazio"><p>Crie uma turma e cadastre os alunos primeiro.</p></div>';
+  const als = alunosDaTurma(tid), abertos = alertasAbertos();
+  const linhas = als.map(a => {
+    const vs = versoesDe(a.id), v = vs.at(-1), nAl = abertos.filter(x => x.alunos.includes(a.id)).length;
+    if (!v) return `<tr><td><b>${esc(a.nome)}</b></td><td colspan="6" class="muted">Nenhum arquivo importado</td></tr>`;
+    const pi = prodDe(v, 'individual'), pe = prodDe(v, 'expo'), ri = resumoProduto(pi), re = resumoProduto(pe), g = pe.grupo || {};
+    return `<tr class="clicavel" data-act="abrirProjeto" data-id="${a.id}"><td><b>${esc(a.nome)}</b></td>
+      <td>${new Date(dataVersao(v)).toLocaleDateString('pt-BR')}<br><small class="muted">${vs.length} versão(ões)</small></td>
+      <td>${esc(pi.nome || '')}<br><small class="muted">${ri['Histórias']} histórias · ${ri['Sprints']} sprints · ${ri['Riscos']} riscos</small></td>
+      <td>${esc(g.nome || pe.nome || '')}${g.codigo ? ` <span class="tag">${esc(g.codigo)}</span>` : ''}<br><small class="muted">${re['Histórias']} histórias · ${re['Sprints']} sprints</small></td>
+      <td class="num">${notaUltima(a.id, 'individual')}</td><td class="num">${notaUltima(a.id, 'expo')}</td>
+      <td class="num">${nAl ? `<span class="badge ruim">${nAl}</span>` : '<span class="badge ok">nenhum</span>'}</td></tr>`;
+  }).join('');
+  return `<div class="barra">${seletorTurma()}<span class="muted">${als.filter(a => ultimaVersao(a.id)).length} de ${als.length} alunos com arquivo entregue</span></div>
+    <div class="card sem-pad"><table><thead><tr><th>Aluno</th><th>Última entrega</th><th>Projeto individual</th><th>Expo Tech</th><th class="num">Nota ind.</th><th class="num">Nota Expo</th><th class="num">Alertas</th></tr></thead>
+    <tbody>${linhas || '<tr><td colspan="7" class="muted">Nenhum aluno ativo nesta turma.</td></tr>'}</tbody></table></div>
+    <p class="dica">Como funciona: o aluno usa o <b>app do aluno</b> (botão "Baixar app do aluno"), clica em "Exportar arquivo" e entrega o arquivo .json. Você importa aqui quantas vezes quiser; cada importação vira uma versão.</p>`;
+}
+function abaAlertas() {
+  const al = calcularAlertas(), ab = al.filter(a => !db.alertasVistos[a.chave]), vis = al.filter(a => db.alertasVistos[a.chave]);
+  return `<p class="muted" style="margin-top:0">O app compara a última versão de cada aluno e procura: arquivos com a mesma origem, arquivos editados fora da plataforma e textos muito parecidos entre alunos diferentes. Os alertas mostram onde olhar com cuidado; não são prova de cola.</p>
+    ${ab.length ? ab.map(cardAlerta).join('') : '<div class="card vazio"><p>Nenhum alerta em aberto.</p></div>'}
+    ${vis.length ? `<h2 style="margin-top:24px">Já verificados (${vis.length})</h2>${vis.map(cardAlerta).join('')}` : ''}`;
+}
+function abaRubricas() {
+  return `<div class="barra"><button class="btn" data-act="novaRubrica">+ Nova rubrica</button>
+    <span class="muted">Níveis: ${NIVEIS.map((n, i) => `${i} = ${n}`).join(' · ')}. Nota = média ponderada dos critérios avaliados, de 0 a 10.</span></div>
+    ${db.rubricas.map(r => `<div class="card"><div class="topo" style="margin-bottom:8px"><h2 style="margin:0">${esc(r.nome)}</h2><button class="btn peq" data-act="editarRubrica" data-id="${r.id}">Editar</button></div>
+      <table><thead><tr><th>Critério</th><th class="num">Peso</th><th>O que observar</th></tr></thead><tbody>
+      ${r.criterios.map(c => `<tr><td><b>${esc(c.nome)}</b></td><td class="num">${fmtNota(c.peso)}</td><td class="muted">${esc(c.descricao || '')}</td></tr>`).join('')}</tbody></table></div>`).join('') || '<div class="card vazio"><p>Nenhuma rubrica. Crie uma para avaliar os projetos.</p></div>'}`;
+}
+
+let projVisivel = null;
+function htmlEvolucao() {
+  const v = projVisivel; if (!v) return '';
+  const vs = versoesDe(v.alunoId), ant = vs[vs.indexOf(v) - 1], prod = ui.produtoProj;
+  const atual = resumoProduto(prodDe(v, prod)), anterior = ant ? resumoProduto(prodDe(ant, prod)) : null;
+  return `<p class="muted" style="margin-top:0">${PRODUTOS[prod]} · ${ant ? `comparado com a versão de ${fmtDataHora(dataVersao(ant))}` : 'primeira versão importada'}</p>
+    <table><thead><tr><th>Item</th>${anterior ? '<th class="num">Antes</th>' : ''}<th class="num">Agora</th>${anterior ? '<th class="num">Δ</th>' : ''}</tr></thead><tbody>
+    ${Object.keys(atual).map(k => { const d = anterior ? atual[k] - anterior[k] : 0;
+      return `<tr><td>${k}</td>${anterior ? `<td class="num muted">${anterior[k]}</td>` : ''}<td class="num"><b>${atual[k]}</b></td>${anterior ? `<td class="num ${d > 0 ? 'mais' : d < 0 ? 'menos' : 'muted'}">${d > 0 ? '+' + d : d || '·'}</td>` : ''}</tr>`; }).join('')}</tbody></table>`;
+}
+function telaProjetoAluno(id) {
+  const a = aluno(id);
+  if (!a) return '<div class="card vazio"><p>Aluno não encontrado.</p><a href="#projetos">Voltar</a></div>';
+  if (ui.projAluno !== id) { ui.projAluno = id; ui.versaoSel = null; ui.produtoProj = 'individual'; }
+  const vs = versoesDe(id);
+  if (!vs.length) { projVisivel = null; return `<a href="#projetos" class="voltar">← Projetos</a><div class="topo"><h1>${esc(a.nome)}</h1></div>
+    <div class="card vazio"><p>Nenhum arquivo deste aluno foi importado ainda.</p><button class="btn primario" data-act="importarProjetos">Importar arquivos</button></div>`; }
+  const v = vs.find(x => x.id === ui.versaoSel) || vs.at(-1);
+  ui.versaoSel = v.id; projVisivel = v;
+  const arq = v.arquivo, integro = v.seloOk && !arq.alteradoExternamente;
+  const alertas = calcularAlertas().filter(x => x.alunos.includes(id));
+  const avs = db.avaliacoesProj.filter(x => x.alunoId === id).sort((x, y) => y.criadoEm.localeCompare(x.criadoEm));
+  const ai = arq.aluno || {};
+  return `<a href="#projetos" class="voltar">← Projetos</a>
+    <div class="topo"><h1>${esc(a.nome)}</h1><span class="tag">${esc(nomeTurma(a.turmaId))}</span>
+      <select data-chg="versaoProj" style="width:auto">${vs.map((x, i) => `<option value="${x.id}" ${x.id === v.id ? 'selected' : ''}>Versão ${i + 1} · ${fmtDataHora(dataVersao(x))}</option>`).reverse().join('')}</select>
+      <button class="btn primario" data-act="avaliarProjeto">Avaliar com rubrica</button></div>
+    <div class="kpis">
+      <div class="kpi"><b style="color:${integro ? 'var(--ok)' : 'var(--ruim)'}">${integro ? 'Íntegro' : 'Alterado'}</b><small>selo do arquivo</small></div>
+      <div class="kpi"><b>${Object.keys(arq.atividade || {}).length}</b><small>dias com atividade no app</small></div>
+      <div class="kpi"><b>${+arq.exportacoes || 0}</b><small>exportações feitas pelo aluno</small></div>
+      <div class="kpi"><b>${arq.criadoEm ? new Date(arq.criadoEm).toLocaleDateString('pt-BR') : '—'}</b><small>projeto criado em</small></div>
+    </div>
+    ${alertas.map(cardAlerta).join('')}
+    <div class="card sem-pad visor"><iframe id="visorAluno" src="aluno.html?leitura" title="Projeto do aluno (leitura)"></iframe></div>
+    <div class="tres">
+      <div class="card"><h2 id="tituloAnalise">Checagens automáticas</h2><div id="painelAnalise" class="muted">Carregando…</div>
+        <p class="dica">Apoio para a correção; não definem a nota.</p></div>
+      <div class="card"><h2>Evolução</h2><div id="painelEvolucao">${htmlEvolucao()}</div></div>
+      <div>
+        <div class="card"><h2>Avaliações</h2>${avs.length ? avs.map(x => `<div style="padding:8px 0;border-bottom:1px solid var(--linha)">
+          <div style="display:flex;gap:8px;align-items:center">${badgeMedia(x.nota)} <b>${PRODUTOS[x.produto]}</b><span class="muted" style="margin-left:auto">${fmtData(x.data)}</span>
+          <button class="btn peq" title="Excluir avaliação" data-act="excluirAvaliacaoProj" data-id="${x.id}">✕</button></div>
+          <small class="muted">${esc(x.rubricaNome)} · versão de ${fmtDataHora(x.versaoData)}${x.avaliacaoId && db.avaliacoes.find(y => y.id === x.avaliacaoId) ? ` · lançada em "${esc(db.avaliacoes.find(y => y.id === x.avaliacaoId).nome)}"` : ''}</small>
+          ${x.comentario ? `<p style="margin:4px 0 0;white-space:pre-wrap">${esc(x.comentario)}</p>` : ''}
+          <details><summary>Critérios</summary><table><tbody>${x.criterios.map(c => `<tr><td>${esc(c.nome)}</td><td class="num">${c.nivel == null ? '<span class="muted">—</span>' : `${c.nivel} · ${NIVEIS[c.nivel]}`}</td></tr>`).join('')}</tbody></table></details></div>`).join('')
+          : '<p class="muted">Nenhuma avaliação ainda.</p>'}</div>
+        <div class="card"><h2>Arquivo desta versão</h2><p style="margin:0">${esc(v.arquivoNome)}</p>
+          <p class="dica">Importado em ${fmtDataHora(v.importadoEm)} · No arquivo: ${esc([ai.nome, ai.matricula && 'matrícula ' + ai.matricula, ai.turma].filter(Boolean).join(' · '))}</p>
+          <button class="btn peq perigo" data-act="excluirVersao" data-id="${v.id}" style="margin-top:8px">Excluir esta versão</button></div>
+      </div>
+    </div>`;
+}
+function htmlAnalise(itens) {
+  const ok = itens.filter(x => x.ok).length;
+  return `<p style="margin-top:0"><b>${ok} de ${itens.length}</b> pontos atendidos</p><ul class="lista-check">${itens.map(x => `<li><span class="ic ${x.ok ? 'ok' : 'nao'}">${x.ok ? '✓' : '!'}</span><div>${esc(x.msg)}<small>${esc(x.area)}</small></div></li>`).join('')}</ul>`;
+}
+window.addEventListener('message', e => {
+  const fr = document.getElementById('visorAluno');
+  if (!fr || e.source !== fr.contentWindow || !projVisivel) return;
+  const m = e.data || {};
+  if (m.tipo === 'pronto') fr.contentWindow.postMessage({tipo: 'carregar', arquivo: projVisivel.arquivo, produto: ui.produtoProj}, '*');
+  else if (m.tipo === 'analise' && Array.isArray(m.itens)) {
+    ui.produtoProj = m.produto === 'expo' ? 'expo' : 'individual';
+    $('#tituloAnalise').textContent = 'Checagens automáticas · ' + PRODUTOS[ui.produtoProj];
+    $('#painelAnalise').innerHTML = htmlAnalise(m.itens);
+    $('#painelEvolucao').innerHTML = htmlEvolucao();
+  }
+});
+
+/* ---------- avaliação por rubrica ---------- */
+function notaRubrica(rub, valores) {
+  let s = 0, p = 0;
+  for (const c of rub.criterios) { const n = valores[c.id]; if (n == null) continue; s += c.peso * (n / 3 * 10); p += c.peso; }
+  return p ? s / p : null;
+}
+function corpoAvaliacao(rub, prod) {
+  const a = aluno(ui.projAluno), avsTurma = a.turmaId ? avaliacoesDe(a.turmaId) : [];
+  return `<div class="grade2">
+      ${campo('Produto avaliado', `<select name="produto">${Object.entries(PRODUTOS).map(([k, r]) => `<option value="${k}" ${k === prod ? 'selected' : ''}>${r}</option>`).join('')}</select>`)}
+      ${campo('Rubrica', `<select name="rubricaId" data-chg="rubAval">${db.rubricas.map(r => `<option value="${r.id}" ${r.id === rub.id ? 'selected' : ''}>${esc(r.nome)}</option>`).join('')}</select>`)}</div>
+    <div style="overflow:auto;margin:12px 0"><table class="rubrica"><thead><tr><th>Critério</th>${NIVEIS.map((n, i) => `<th class="num">${i}<br><small>${n}</small></th>`).join('')}</tr></thead><tbody>
+      ${rub.criterios.map(c => `<tr><td><b>${esc(c.nome)}</b> <small class="muted">peso ${fmtNota(c.peso)}</small>${c.descricao ? `<br><small class="muted">${esc(c.descricao)}</small>` : ''}</td>
+        ${NIVEIS.map((n, i) => `<td class="num"><input type="radio" name="c_${c.id}" value="${i}" data-chg="nivelAval" title="${n}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p style="margin:0 0 12px"><b>Nota: <span id="previaNota">—</span></b> <small class="muted">· critérios sem nível marcado ficam fora do cálculo</small></p>
+    ${campo('Comentário (devolutiva para o aluno)', '<textarea name="comentario" rows="3"></textarea>')}
+    <div style="height:12px"></div>
+    <div class="grade2">
+      ${campo('Lançar no boletim', `<select name="boletim"><option value="">Não lançar agora</option>${avsTurma.map(av => `<option value="${av.id}">${av.bimestre}º bim · ${esc(av.nome)}</option>`).join('')}${a.turmaId ? '<option value="__nova">+ Criar nova avaliação no boletim</option>' : ''}</select>`)}
+      ${campo('Bimestre (se criar nova)', `<select name="novaBim">${Array.from({length: db.config.bimestres}, (_, i) => `<option value="${i + 1}" ${i + 1 === +ui.bim ? 'selected' : ''}>${i + 1}º</option>`).join('')}</select>`)}
+      ${campo('Nome da nova avaliação', inp('novaNome', rub.nome + ' · ' + PRODUTOS[prod]), 'span2')}</div>
+    ${a.turmaId ? '' : '<p class="dica">Este aluno está sem turma, então a nota não pode ir para o boletim.</p>'}`;
+}
+function atualizarPrevia() {
+  const rub = rubrica($('#modalCorpo [name=rubricaId]').value), vals = {};
+  rub.criterios.forEach(c => { const r = document.querySelector(`#modalCorpo input[name="c_${c.id}"]:checked`); if (r) vals[c.id] = +r.value; });
+  const n = notaRubrica(rub, vals);
+  $('#previaNota').textContent = n == null ? '—' : fmtN(n);
+}
+function abrirAvaliacao(prod) {
+  if (!db.rubricas.length) { toast('Crie uma rubrica primeiro (aba Rubricas)', true); return; }
+  const a = aluno(ui.projAluno), versao = projVisivel;
+  abrirModal('Avaliar · ' + a.nome, corpoAvaliacao(db.rubricas[0], prod), d => {
+    const rub = rubrica(d.rubricaId), vals = {};
+    rub.criterios.forEach(c => { if (d['c_' + c.id] != null && d['c_' + c.id] !== '') vals[c.id] = +d['c_' + c.id]; });
+    const nota = notaRubrica(rub, vals);
+    if (nota == null) { toast('Marque o nível de pelo menos um critério', true); return false; }
+    let avId = d.boletim || '';
+    if (avId && avId !== '__nova') {
+      const av = db.avaliacoes.find(x => x.id === avId), k = avId + '|' + a.id;
+      if (db.notas[k] != null && !confirm(`${a.nome} já tem nota ${fmtNota(db.notas[k])} em "${av.nome}". Substituir pela nova?`)) return false;
+    }
+    if (avId === '__nova') {
+      const nova = {id: uid(), turmaId: a.turmaId, nome: d.novaNome || 'Gestão de produto', bimestre: +d.novaBim || 1, data: hoje(), peso: 1, max: 10};
+      db.avaliacoes.push(nova); avId = nova.id;
+    }
+    if (avId) { const av = db.avaliacoes.find(x => x.id === avId); db.notas[avId + '|' + a.id] = Math.round(nota / 10 * av.max * 10) / 10; }
+    db.avaliacoesProj.push({id: uid(), alunoId: a.id, versaoId: versao.id, versaoData: dataVersao(versao), produto: d.produto === 'expo' ? 'expo' : 'individual',
+      rubricaNome: rub.nome, criterios: rub.criterios.map(c => ({nome: c.nome, peso: c.peso, nivel: vals[c.id] ?? null})),
+      nota, comentario: d.comentario || '', data: hoje(), criadoEm: new Date().toISOString(), avaliacaoId: avId || null});
+    toast(`Avaliação salva: ${fmtN(nota)}${avId ? ' (lançada no boletim)' : ''}`);
+  });
+}
+function formRubrica(r) {
+  return `${campo('Nome da rubrica *', inp('nome', r.nome, 'required'))}<div style="height:10px"></div>
+    ${campo('Critérios: um por linha, no formato  Nome | peso | o que observar', `<textarea name="criterios" rows="14" style="font-family:Consolas,monospace;font-size:13px">${esc(r.criterios.map(c => `${c.nome} | ${fmtNota(c.peso)} | ${c.descricao || ''}`).join('\n'))}</textarea>`)}
+    <p class="dica">O peso aceita vírgula (ex.: 1,5). Alterar a rubrica não muda as notas já lançadas.</p>`;
+}
+function lerCriterios(txt, antigos) {
+  return String(txt || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    const [nome, peso, ...desc] = l.split('|').map(s => s.trim());
+    const ant = antigos.find(c => c.nome === nome), p = parseNum(peso);
+    return {id: ant ? ant.id : uid(), nome, peso: p > 0 ? p : 1, descricao: desc.join(' | ')};
+  }).filter(c => c.nome);
+}
+
+/* ---------- importação ---------- */
+$('#arquivosProj').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (!files.length) return;
+  const lidos = [], erros = [];
+  for (const f of files) {
+    try {
+      const d = JSON.parse(await f.text());
+      if (!d || d.formato !== FORMATO_ALUNO || !d.produtos) throw new Error('formato');
+      lidos.push({nome: f.name, arq: d, seloOk: verificarSelo(d), alunoId: acharAlunoPorInfo(d.aluno)});
+    } catch { erros.push(f.name); }
+  }
+  if (!lidos.length) { toast('Nenhum arquivo válido. Use os arquivos exportados pelo app do aluno.', true); return; }
+  const semTurma = db.alunos.filter(a => !turma(a.turmaId)).sort(porNome);
+  const opcoesAl = sel => `<option value="">— ignorar este arquivo —</option><option value="__novo">+ Cadastrar como novo aluno</option>` +
+    turmasOrd().map(t => `<optgroup label="${esc(t.nome)}">${alunosDaTurma(t.id, true).map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup>`).join('') +
+    (semTurma.length ? `<optgroup label="Sem turma">${semTurma.map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup>` : '');
+  abrirModal(`Importar ${lidos.length} arquivo(s)`, `<p class="muted" style="margin-top:0">Confira a quem pertence cada arquivo. O app sugere o aluno pelo nome e pela matrícula.</p>
+    ${erros.length ? `<div class="aviso-local">Ignorados por não serem arquivos do app do aluno: ${erros.map(esc).join(', ')}</div>` : ''}
+    <table><thead><tr><th>Arquivo</th><th>Vincular ao aluno</th></tr></thead><tbody>${lidos.map((l, i) => {
+      const ai = l.arq.aluno || {};
+      return `<tr><td><b>${esc(ai.nome || '?')}</b>${l.seloOk ? '' : ' <span class="badge ruim">alterado</span>'}<br><small class="muted">${esc([ai.matricula, ai.turma].filter(Boolean).join(' · '))}${ai.matricula || ai.turma ? '<br>' : ''}${esc(l.nome)}</small></td>
+        <td><select name="v_${i}">${opcoesAl(l.alunoId)}</select></td></tr>`; }).join('')}</tbody></table>`, d => {
+    let n = 0, rep = 0;
+    lidos.forEach((l, i) => {
+      let alId = d['v_' + i];
+      if (!alId) return;
+      if (alId === '__novo') {
+        const ai = l.arq.aluno || {}, tNome = normTxt(ai.turma);
+        const t = db.turmas.find(x => tNome && normTxt(x.nome) === tNome);
+        const na = {id: uid(), nome: ai.nome || 'Aluno sem nome', matricula: ai.matricula || '', turmaId: t ? t.id : (turmaAtual() || null), ativo: true};
+        db.alunos.push(na); alId = na.id;
+      }
+      if (db.versoes.some(v => v.alunoId === alId && v.arquivo.selo && v.arquivo.selo === l.arq.selo)) { rep++; return; }
+      db.versoes.push({id: uid(), alunoId: alId, importadoEm: new Date().toISOString(), arquivoNome: l.nome, seloOk: l.seloOk, arquivo: l.arq});
+      n++;
+    });
+    toast(`${n} arquivo(s) importado(s)${rep ? `, ${rep} já tinham sido importados` : ''}`);
+  });
+});
+
+/* ---------- ações e mudanças ---------- */
+Object.assign(acoes, {
+  abaProj: id => { ui.abaProj = id; render(); },
+  importarProjetos: () => $('#arquivosProj').click(),
+  abrirProjeto: id => ir('projeto/' + id),
+  avaliarProjeto: () => abrirAvaliacao(ui.produtoProj || 'individual'),
+  alternarAlerta: chave => { if (db.alertasVistos[chave]) delete db.alertasVistos[chave]; else db.alertasVistos[chave] = hoje(); salvar(); render(); },
+  excluirVersao: id => {
+    if (!confirm('Excluir esta versão do arquivo? As avaliações já feitas são mantidas.')) return;
+    db.versoes = db.versoes.filter(v => v.id !== id); ui.versaoSel = null; salvar(); render();
+  },
+  excluirAvaliacaoProj: id => {
+    if (!confirm('Excluir esta avaliação? A nota lançada no boletim (se houver) continua lá; altere-a em Notas se precisar.')) return;
+    db.avaliacoesProj = db.avaliacoesProj.filter(x => x.id !== id); salvar(); render();
+  },
+  novaRubrica: () => abrirModal('Nova rubrica', formRubrica({nome: '', criterios: []}), d => {
+    const criterios = lerCriterios(d.criterios, []);
+    if (!criterios.length) { toast('Inclua pelo menos um critério', true); return false; }
+    db.rubricas.push({id: uid(), nome: d.nome, criterios}); toast('Rubrica criada');
+  }),
+  editarRubrica: id => { const r = db.rubricas.find(x => x.id === id); abrirModal('Editar rubrica', formRubrica(r), d => {
+    const criterios = lerCriterios(d.criterios, r.criterios);
+    if (!criterios.length) { toast('Inclua pelo menos um critério', true); return false; }
+    r.nome = d.nome; r.criterios = criterios; toast('Rubrica atualizada');
+  }, () => { if (!confirm(`Excluir a rubrica "${r.nome}"? As avaliações já feitas são mantidas.`)) return false; db.rubricas = db.rubricas.filter(x => x.id !== id); }); }
+});
+Object.assign(mudancas, {
+  versaoProj: el => { ui.versaoSel = el.value; render(); },
+  rubAval: el => { $('#modalCorpo').innerHTML = corpoAvaliacao(rubrica(el.value), $('#modalCorpo [name=produto]').value); },
+  nivelAval: () => atualizarPrevia()
+});
+
+carregar().then(render);
+</script>
+</body>
+</html>
