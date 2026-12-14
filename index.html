@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão de Alunos e Produtos</title>
+<style>
+:root{--marca:#3b5bdb;--tinta:#101828;--suave:#667085;--linha:#e4e7ec}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:#f5f6f8}
+header{background:#101828;color:#fff;padding:48px 20px 56px}
+header div,main{max-width:900px;margin:0 auto}
+h1{font-size:38px;line-height:1.1;margin:0 0 10px}
+header p{margin:0;color:#c9d0dc;max-width:620px}
+main{padding:0 20px 48px;margin-top:-28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:22px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.card h2{margin:0 0 6px;font-size:21px}
+.card p{margin:0 0 16px;color:var(--suave)}
+.btn{display:inline-block;background:var(--marca);color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600;margin:0 8px 8px 0}
+.btn.sec{background:#fff;color:var(--marca);border:1px solid var(--marca)}
+.info{margin-top:22px}
+.info h3{margin:0 0 6px;font-size:17px}
+.info ul{margin:0;padding-left:20px;color:#344054}
+small{color:var(--suave)}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Gestão de Alunos e Produtos</h1>
+  <p>Planejamento de produtos digitais pelos alunos e acompanhamento, avaliação e notas pelo professor. Funciona no navegador, sem cadastro.</p>
+</div></header>
+<main>
+  <div class="cards">
+    <div class="card">
+      <h2>Sou aluno</h2>
+      <p>Planeje e gerencie o seu produto: pesquisa, personas, protótipos, backlog, sprints e entregas. No fim, exporte o arquivo para o professor.</p>
+      <a class="btn" href="aluno.html">Abrir app do aluno</a>
+      <a class="btn sec" href="aluno.html" download="App do aluno - Gestao de Produto.html">Baixar para usar offline</a>
+    </div>
+    <div class="card">
+      <h2>Sou professor</h2>
+      <p>Turmas, notas, frequência e projetos: importe os arquivos dos alunos, veja alertas de cópia e avalie com rubricas.</p>
+      <a class="btn" href="professor.html">Abrir app do professor</a>
+      <a class="btn sec" href="exemplo-lara-mendes.json" download>Arquivo de exemplo</a>
+    </div>
+  </div>
+  <div class="card info">
+    <h3>Onde ficam os dados?</h3>
+    <ul>
+      <li>No navegador de quem usa, naquele computador. Nada é enviado para este site.</li>
+      <li><b>Aluno:</b> exporte o arquivo ao fim de cada aula. Para continuar em outro computador, use "Abrir meu arquivo".</li>
+      <li><b>Professor:</b> faça backup em Configurações → "Baixar backup". Para usar em outro computador, use "Restaurar backup".</li>
+      <li>Use Chrome ou Edge. Janelas anônimas apagam os dados ao fechar.</li>
+    </ul>
+  </div>
+  <p><small>O arquivo de exemplo é de uma aluna fictícia.</small></p>
+</main>
+</body>
+</html>
