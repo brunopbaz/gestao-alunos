@@ -1,0 +1,676 @@
+{
+  "formato": "gestao-produtos-aluno",
+  "versaoFormato": 1,
+  "projetoId": "mx7kq2exemplo9lara",
+  "criadoEm": "2026-11-16T13:05:00.000Z",
+  "aluno": {
+    "nome": "Lara Mendes",
+    "matricula": "2027015",
+    "turma": "1º EM A",
+    "serie": "1"
+  },
+  "produtos": {
+    "individual": {
+      "nome": "Floresce — Marketplace da Flora",
+      "descricao": "Marketplace para comprar arranjos e plantas da Flora pelo celular, com entrega agendada e sugestões por ocasião.",
+      "visao": {
+        "problema": "Quem quer presentear com flores perde tempo procurando opções confiáveis e tem medo de a entrega atrasar ou de o arranjo chegar diferente da foto.",
+        "publico": "Jovens adultos e adultos de 20 a 45 anos que compram flores para datas especiais, principalmente pelo celular.",
+        "solucao": "Um marketplace da Flora com catálogo filtrado por ocasião, entrega agendada com acompanhamento e foto real do arranjo antes do envio.",
+        "diferencial": "Foto real do arranjo antes de sair da loja e garantia de frescor, algo que os concorrentes analisados não oferecem.",
+        "metricas": "Taxa de conversão do catálogo, pedidos entregues no prazo e avaliação média dos clientes.",
+        "tarefas": "Escolher um presente para uma data especial; enviar flores para outra cidade; acompanhar a entrega.",
+        "dores": "Medo de atraso; arranjo diferente da foto; site lento e confuso; frete caro de última hora.",
+        "ganhos": "Surpreender quem recebe; comprar em poucos minutos; ter certeza de que chegou bem.",
+        "produtos": "Catálogo por ocasião, checkout com agendamento, acompanhamento do pedido.",
+        "aliviadores": "Foto do arranjo antes do envio e acompanhamento do pedido em tempo real.",
+        "criadores": "Sugestões de arranjos por ocasião e orçamento; cartão com mensagem personalizada."
+      },
+      "pmCanvas": {
+        "justificativa": "A Flora vende principalmente na loja física e perde clientes que preferem comprar pelo celular. Nas entrevistas, 7 de 10 pessoas disseram que já desistiram de uma compra online de flores por insegurança.",
+        "objetivo": "Lançar o MVP do marketplace até o fim do 1º semestre, com 30 pedidos de teste concluídos por colegas e familiares.",
+        "beneficios": "Mais vendas online para a Flora e uma compra mais rápida e segura para o cliente.",
+        "produto": "Aplicativo web responsivo com catálogo, carrinho, checkout com agendamento e acompanhamento do pedido.",
+        "requisitos": "Catálogo com filtro por ocasião\nCadastro e login do cliente\nCarrinho e checkout\nAgendamento de data de entrega\nAcompanhamento do status do pedido",
+        "premissas": "A Flora vai fornecer fotos e preços dos arranjos.\nOs testes serão feitos com colegas e familiares.",
+        "restricoes": "Prazo do semestre letivo; pagamento apenas simulado (sem integração real)."
+      },
+      "stakeholders": [
+        {
+          "id": "st1",
+          "nome": "Clientes da Flora",
+          "papel": "Usuários finais",
+          "interesse": "Alto",
+          "influencia": "Média",
+          "expectativas": "Comprar rápido, com segurança, e receber no prazo.",
+          "comoAtender": "Testes de usabilidade e pesquisa de satisfação a cada entrega."
+        },
+        {
+          "id": "st2",
+          "nome": "Floricultura Flora",
+          "papel": "Dona do negócio / patrocinadora",
+          "interesse": "Alto",
+          "influencia": "Alta",
+          "expectativas": "Aumentar as vendas online sem aumentar as reclamações.",
+          "comoAtender": "Apresentação do produto a cada entrega de valor."
+        },
+        {
+          "id": "st3",
+          "nome": "Entregadores parceiros",
+          "papel": "Fazem a entrega dos pedidos",
+          "interesse": "Médio",
+          "influencia": "Baixa",
+          "expectativas": "Receber pedidos com endereço e horário claros.",
+          "comoAtender": "Tela de pedido com todas as informações de entrega."
+        },
+        {
+          "id": "st4",
+          "nome": "Professor de Design e Gestão de Produtos",
+          "papel": "Avaliador",
+          "interesse": "Médio",
+          "influencia": "Alta",
+          "expectativas": "Ver o processo de produto bem documentado.",
+          "comoAtender": "Entregas pelo app e pitches."
+        }
+      ],
+      "riscos": [
+        {
+          "id": "r1",
+          "descricao": "Não conseguir fotos reais dos arranjos a tempo",
+          "categoria": "Prazo",
+          "status": "Aberto",
+          "probabilidade": "Média",
+          "impacto": "Alto",
+          "mitigacao": "Pedir as fotos à Flora na primeira semana e usar as fotos do Instagram da loja enquanto isso.",
+          "contingencia": "Lançar o MVP com fotos ilustrativas e um aviso ao cliente."
+        },
+        {
+          "id": "r2",
+          "descricao": "O checkout ficar complexo demais para o prazo",
+          "categoria": "Técnico",
+          "status": "Em mitigação",
+          "probabilidade": "Alta",
+          "impacto": "Médio",
+          "mitigacao": "Dividir o checkout em histórias pequenas e começar pela versão mais simples.",
+          "contingencia": "Tirar o agendamento de horário do MVP e manter só a data."
+        },
+        {
+          "id": "r3",
+          "descricao": "Poucas pessoas disponíveis para os testes de usuário",
+          "categoria": "Usuário / adoção",
+          "status": "Aberto",
+          "probabilidade": "Média",
+          "impacto": "Médio",
+          "mitigacao": "Agendar os testes com antecedência com colegas de outras turmas.",
+          "contingencia": ""
+        }
+      ],
+      "entregas": [
+        {
+          "id": "e1",
+          "nome": "MVP — Compra com entrega agendada",
+          "dataPrevista": "2027-03-31",
+          "status": "Planejada",
+          "valor": "O cliente escolhe um arranjo pela ocasião e agenda a entrega; a Flora passa a receber pedidos online.",
+          "stakeholderIds": [
+            "st1",
+            "st2"
+          ],
+          "criterios": "30 pedidos de teste concluídos sem ajuda."
+        },
+        {
+          "id": "e2",
+          "nome": "Versão 1 — Experiência completa",
+          "dataPrevista": "2027-05-31",
+          "status": "Planejada",
+          "valor": "O cliente acompanha o pedido, recebe lembretes de datas e personaliza o presente.",
+          "stakeholderIds": [
+            "st1",
+            "st3"
+          ],
+          "criterios": "Avaliação média de 4,5 nos testes."
+        }
+      ],
+      "features": [
+        {
+          "id": "f1",
+          "nome": "Catálogo por ocasião",
+          "tipo": "Core",
+          "entregaId": "e1",
+          "descricao": "Filtros por aniversário, casamento, condolências e datas comemorativas.",
+          "valor": "Encontrar o presente certo em poucos minutos."
+        },
+        {
+          "id": "f2",
+          "nome": "Checkout com entrega agendada",
+          "tipo": "Core",
+          "entregaId": "e1",
+          "descricao": "Escolher a data da entrega na finalização da compra.",
+          "valor": "Garantir que o presente chegue no dia certo."
+        },
+        {
+          "id": "f3",
+          "nome": "Acompanhamento do pedido",
+          "tipo": "Core",
+          "entregaId": "e2",
+          "descricao": "Status do pedido do preparo até a entrega.",
+          "valor": "Reduzir a ansiedade de quem comprou."
+        },
+        {
+          "id": "f4",
+          "nome": "Lembrete de datas especiais",
+          "tipo": "Adjacente",
+          "entregaId": "e2",
+          "descricao": "Avisa alguns dias antes de aniversários cadastrados.",
+          "valor": "Traz o cliente de volta e aumenta a recompra."
+        },
+        {
+          "id": "f5",
+          "nome": "Cartão com mensagem",
+          "tipo": "Adjacente",
+          "entregaId": "e2",
+          "descricao": "Mensagem personalizada impressa junto ao arranjo.",
+          "valor": "Deixa o presente mais pessoal."
+        },
+        {
+          "id": "f6",
+          "nome": "Arranjo em realidade aumentada",
+          "tipo": "Transformacional",
+          "entregaId": "",
+          "descricao": "Ver pelo celular como o arranjo fica no ambiente.",
+          "valor": "Mais confiança na compra; diferencial forte no mercado."
+        }
+      ],
+      "pesquisas": [
+        {
+          "id": "p1",
+          "titulo": "Dados do mercado de flores no Brasil",
+          "tipo": "Dados de fontes confiáveis",
+          "data": "2026-11-18",
+          "participantes": "",
+          "objetivo": "Entender o tamanho do mercado e como cresceram as vendas online.",
+          "achados": "O mercado de flores e plantas cresce todo ano e as vendas online aumentaram depois de 2020. Datas comemorativas (Dia das Mães, Dia dos Namorados, Finados) concentram a maior parte das vendas. (dados resumidos para exemplo)",
+          "fontes": "https://www.ibraflor.com.br\nhttps://www.ibge.gov.br\nhttps://sebrae.com.br",
+          "evidencia": ""
+        },
+        {
+          "id": "p2",
+          "titulo": "Entrevistas com compradores de flores",
+          "tipo": "Entrevista",
+          "data": "2026-11-23",
+          "participantes": "10 pessoas (familiares e vizinhos, de 22 a 48 anos)",
+          "objetivo": "Descobrir como as pessoas compram flores e o que as incomoda.",
+          "achados": "7 de 10 já desistiram de comprar flores online por insegurança com a entrega.\nTodos compram principalmente em datas comemorativas.\nA maioria quer ver uma foto real do arranjo antes do envio.",
+          "fontes": "",
+          "evidencia": "https://docs.google.com/spreadsheets/d/exemplo-entrevistas"
+        },
+        {
+          "id": "p3",
+          "titulo": "Questionário com alunos e famílias da escola",
+          "tipo": "Questionário",
+          "data": "2026-11-25",
+          "participantes": "42 respostas",
+          "objetivo": "Validar se as pessoas pagariam mais por entrega agendada.",
+          "achados": "64% pagariam um valor extra por entrega com data e horário marcados.\nO pix é a forma de pagamento preferida (71%).",
+          "fontes": "",
+          "evidencia": "https://forms.gle/exemplo-questionario"
+        }
+      ],
+      "csd": [
+        {
+          "id": "c1",
+          "tipo": "Certeza",
+          "texto": "As vendas de flores se concentram em datas comemorativas",
+          "status": "",
+          "base": "Dados de mercado e entrevistas."
+        },
+        {
+          "id": "c2",
+          "tipo": "Certeza",
+          "texto": "A Flora ainda não vende pelo celular",
+          "status": "",
+          "base": "Conversa com a gerente da loja."
+        },
+        {
+          "id": "c3",
+          "tipo": "Suposição",
+          "texto": "Clientes pagariam mais por entrega com data marcada",
+          "status": "Validada",
+          "base": "Questionário: 64% pagariam um valor extra."
+        },
+        {
+          "id": "c4",
+          "tipo": "Suposição",
+          "texto": "Uma foto real do arranjo aumenta a confiança na compra",
+          "status": "A investigar",
+          "base": "Testar com o protótipo na primeira rodada de testes."
+        },
+        {
+          "id": "c5",
+          "tipo": "Suposição",
+          "texto": "Pessoas mais velhas preferem pedir flores por telefone",
+          "status": "Refutada",
+          "base": "Entrevistas: 4 de 5 pessoas acima de 40 anos já compraram online."
+        },
+        {
+          "id": "c6",
+          "tipo": "Dúvida",
+          "texto": "Qual é o valor médio de um pedido online?",
+          "status": "A investigar",
+          "base": "Perguntar à Flora."
+        },
+        {
+          "id": "c7",
+          "tipo": "Dúvida",
+          "texto": "Como funciona a entrega para outras cidades?",
+          "status": "A investigar",
+          "base": "Pesquisar no benchmark e com a Flora."
+        }
+      ],
+      "benchmark": [
+        {
+          "id": "b1",
+          "nome": "Floricultura online nacional",
+          "tipo": "Concorrente direto",
+          "link": "",
+          "oferece": "Catálogo grande, entrega em várias cidades e cartão de mensagem.",
+          "fortes": "Muitas opções e entrega no mesmo dia em capitais.",
+          "fracos": "Fotos genéricas e frete que só aparece no final da compra.",
+          "aprender": "Mostrar o frete desde o início e usar fotos reais como diferencial."
+        },
+        {
+          "id": "b2",
+          "nome": "Marketplace de presentes",
+          "tipo": "Concorrente indireto",
+          "link": "",
+          "oferece": "Presentes variados, incluindo flores de vários vendedores.",
+          "fortes": "Avaliações de outros clientes em cada produto.",
+          "fracos": "Não dá para agendar a entrega.",
+          "aprender": "Incluir avaliações e o agendamento como diferencial."
+        },
+        {
+          "id": "b3",
+          "nome": "App de delivery de comida",
+          "tipo": "Referência / inspiração",
+          "link": "",
+          "oferece": "Pedido rápido com acompanhamento em tempo real.",
+          "fortes": "Acompanhamento do pedido passo a passo, muito claro.",
+          "fracos": "Não se aplica.",
+          "aprender": "Usar a mesma ideia de status do pedido."
+        }
+      ],
+      "personas": [
+        {
+          "id": "pe1",
+          "nome": "Mariana Costa",
+          "idade": "32",
+          "ocupacao": "Analista de marketing",
+          "citacao": "Quero acertar no presente sem perder minha hora de almoço.",
+          "contexto": "Mora em São Paulo; a mãe mora em Campinas. Compra quase tudo pelo celular.",
+          "objetivos": "Presentear a mãe em datas especiais; comprar rápido; ter certeza da entrega.",
+          "dores": "Já recebeu um buquê murcho; não confia em fotos de catálogo; frete caro.",
+          "comportamentos": "Compra no intervalo do trabalho; lê avaliações antes de comprar; paga com pix."
+        },
+        {
+          "id": "pe2",
+          "nome": "Rafael Lima",
+          "idade": "19",
+          "ocupacao": "Estudante universitário",
+          "citacao": "Sempre lembro das datas no último minuto.",
+          "contexto": "Mora com os pais e tem orçamento apertado.",
+          "objetivos": "Surpreender a namorada gastando pouco.",
+          "dores": "Esquece datas; acha flores caras.",
+          "comportamentos": "Compra por impulso; usa muito redes sociais."
+        }
+      ],
+      "empatia": [
+        {
+          "id": "m1",
+          "titulo": "Mapa de empatia da Mariana",
+          "personaId": "pe1",
+          "pensa": "Será que vai chegar a tempo? Quero que minha mãe se sinta lembrada.",
+          "ve": "Muitas lojas parecidas, fotos bonitas demais e promoções confusas.",
+          "ouve": "Amigas contando que o buquê chegou atrasado ou murcho.",
+          "fala": "Pesquisa em 3 sites, compara o frete e lê avaliações antes de comprar.",
+          "dores": "Insegurança com a entrega e com a qualidade do arranjo.",
+          "ganhos": "Comprar em 5 minutos e receber a confirmação de que a mãe recebeu."
+        }
+      ],
+      "jornadas": [
+        {
+          "id": "j1",
+          "titulo": "Comprar flores para o aniversário da mãe",
+          "personaId": "pe1",
+          "descricao": "Mariana lembra do aniversário da mãe dois dias antes e precisa resolver pelo celular.",
+          "etapas": [
+            {
+              "id": "et1",
+              "nome": "Lembra da data",
+              "emocao": "3",
+              "acoes": "Recebe o lembrete do calendário dois dias antes.",
+              "pensamentos": "Preciso resolver isso hoje.",
+              "dores": "Pouco tempo.",
+              "oportunidades": "Lembrete de datas no próprio app."
+            },
+            {
+              "id": "et2",
+              "nome": "Pesquisa opções",
+              "emocao": "2",
+              "acoes": "Compara 3 sites no celular.",
+              "pensamentos": "Qual desses é confiável?",
+              "dores": "Fotos genéricas e frete escondido.",
+              "oportunidades": "Foto real e frete claro desde o início."
+            },
+            {
+              "id": "et3",
+              "nome": "Compra",
+              "emocao": "3",
+              "acoes": "Escolhe o arranjo e paga com pix.",
+              "pensamentos": "Tomara que chegue no dia.",
+              "dores": "Não dá para escolher o dia da entrega.",
+              "oportunidades": "Agendamento da entrega."
+            },
+            {
+              "id": "et4",
+              "nome": "Aguarda a entrega",
+              "emocao": "2",
+              "acoes": "Fica conferindo o e-mail.",
+              "pensamentos": "Será que já saiu?",
+              "dores": "Sem informação do pedido.",
+              "oportunidades": "Acompanhamento em tempo real."
+            },
+            {
+              "id": "et5",
+              "nome": "A mãe recebe",
+              "emocao": "5",
+              "acoes": "Recebe uma mensagem da mãe agradecendo.",
+              "pensamentos": "Valeu a pena!",
+              "dores": "",
+              "oportunidades": "Pedir avaliação e foto de quem recebeu."
+            }
+          ]
+        }
+      ],
+      "design": [
+        {
+          "id": "d1",
+          "titulo": "Wireframes do catálogo",
+          "tipo": "Wireframe",
+          "data": "2026-12-10",
+          "link": "https://www.figma.com/file/exemplo-floresce",
+          "decisao": "Filtros por ocasião no topo da tela, porque nas entrevistas todos começavam a busca pela ocasião.",
+          "evidencia": ""
+        }
+      ],
+      "designSystem": [],
+      "testes": [],
+      "epicos": [
+        {
+          "id": "ep1",
+          "titulo": "Catálogo",
+          "descricao": "Navegar e escolher arranjos."
+        },
+        {
+          "id": "ep2",
+          "titulo": "Checkout e entrega",
+          "descricao": "Finalizar a compra e agendar a entrega."
+        },
+        {
+          "id": "ep3",
+          "titulo": "Conta do cliente",
+          "descricao": "Cadastro, login e preferências."
+        }
+      ],
+      "sprints": [
+        {
+          "id": "s0",
+          "nome": "Sprint 0 — Discovery",
+          "inicio": "2026-11-16",
+          "fim": "2026-12-04",
+          "objetivo": "Pesquisa, matriz CSD, personas e proposta de valor.",
+          "resultado": "10 entrevistas, questionário com 42 respostas, matriz CSD, 2 personas, mapa de empatia, jornada e proposta de valor.",
+          "retroBem": "As entrevistas trouxeram muitos insights.",
+          "retroMelhorar": "Começamos o benchmark tarde.",
+          "retroAcoes": "Reservar uma aula por semana para a documentação."
+        },
+        {
+          "id": "s1",
+          "nome": "Sprint 1 — Catálogo",
+          "inicio": "2026-12-07",
+          "fim": "2026-12-18",
+          "objetivo": "O cliente consegue navegar pelo catálogo por ocasião e ver os detalhes dos arranjos.",
+          "resultado": "",
+          "retroBem": "",
+          "retroMelhorar": "",
+          "retroAcoes": ""
+        }
+      ],
+      "historias": [
+        {
+          "id": "h1",
+          "titulo": "Como cliente, quero filtrar os arranjos por ocasião para encontrar um presente mais rápido",
+          "epicoId": "ep1",
+          "prioridade": "Must",
+          "criterios": "Dado que estou no catálogo, quando escolho \"Aniversário\", então vejo apenas arranjos dessa ocasião\nO filtro mostra quantos arranjos existem em cada ocasião",
+          "estimativa": 3,
+          "status": "Feito",
+          "featureId": "f1",
+          "entregaId": "e1",
+          "sprintId": "s1"
+        },
+        {
+          "id": "h2",
+          "titulo": "Como cliente, quero ver a foto real e o preço de cada arranjo para decidir com segurança",
+          "epicoId": "ep1",
+          "prioridade": "Must",
+          "criterios": "Cada arranjo mostra foto, nome, preço e tamanho",
+          "estimativa": 2,
+          "status": "Fazendo",
+          "featureId": "f1",
+          "entregaId": "e1",
+          "sprintId": "s1"
+        },
+        {
+          "id": "h3",
+          "titulo": "Como cliente, quero escolher a data de entrega para receber o presente no dia certo",
+          "epicoId": "ep2",
+          "prioridade": "Must",
+          "criterios": "Não é possível escolher datas passadas\nDatas sem entrega aparecem bloqueadas",
+          "estimativa": 5,
+          "status": "A fazer",
+          "featureId": "f2",
+          "entregaId": "e1",
+          "sprintId": "s1"
+        },
+        {
+          "id": "h4",
+          "titulo": "Como cliente, quero pagar com pix para finalizar a compra rápido",
+          "epicoId": "ep2",
+          "prioridade": "Must",
+          "criterios": "",
+          "estimativa": 5,
+          "status": "Backlog",
+          "featureId": "f2",
+          "entregaId": "e1",
+          "sprintId": ""
+        },
+        {
+          "id": "h5",
+          "titulo": "Como cliente, quero acompanhar o status do pedido para saber quando vai chegar",
+          "epicoId": "ep2",
+          "prioridade": "Should",
+          "criterios": "Status: recebido, em preparo, saiu para entrega, entregue",
+          "estimativa": 5,
+          "status": "Backlog",
+          "featureId": "f3",
+          "entregaId": "e2",
+          "sprintId": ""
+        },
+        {
+          "id": "h6",
+          "titulo": "Como cliente, quero criar uma conta com meu e-mail para salvar meus endereços",
+          "epicoId": "ep3",
+          "prioridade": "Should",
+          "criterios": "O e-mail precisa ser válido\nA senha precisa ter no mínimo 8 caracteres",
+          "estimativa": 3,
+          "status": "Backlog",
+          "featureId": "",
+          "entregaId": "e2",
+          "sprintId": ""
+        },
+        {
+          "id": "h7",
+          "titulo": "Lembrete de aniversários",
+          "epicoId": "ep3",
+          "prioridade": "Could",
+          "criterios": "",
+          "estimativa": null,
+          "status": "Backlog",
+          "featureId": "f4",
+          "entregaId": "e2",
+          "sprintId": ""
+        },
+        {
+          "id": "h8",
+          "titulo": "Como cliente, quero adicionar um cartão com mensagem para personalizar o presente",
+          "epicoId": "ep1",
+          "prioridade": "Could",
+          "criterios": "A mensagem tem até 200 caracteres",
+          "estimativa": 2,
+          "status": "Backlog",
+          "featureId": "f5",
+          "entregaId": "e2",
+          "sprintId": ""
+        }
+      ],
+      "diario": [
+        {
+          "id": "dd1",
+          "data": "2026-11-16",
+          "feito": "Defini o problema e comecei a buscar dados de mercado em fontes confiáveis.",
+          "proximo": "Preparar o roteiro das entrevistas.",
+          "bloqueios": ""
+        },
+        {
+          "id": "dd2",
+          "data": "2026-11-23",
+          "feito": "Fiz 6 entrevistas e organizei as respostas numa planilha.",
+          "proximo": "Terminar as entrevistas e montar o questionário.",
+          "bloqueios": "Difícil marcar horário com os adultos."
+        },
+        {
+          "id": "dd3",
+          "data": "2026-11-30",
+          "feito": "Montei a matriz CSD, as personas e o mapa de empatia.",
+          "proximo": "Fazer o benchmark e a jornada.",
+          "bloqueios": ""
+        },
+        {
+          "id": "dd4",
+          "data": "2026-12-07",
+          "feito": "Planejei a Sprint 1 e escrevi as primeiras histórias do backlog.",
+          "proximo": "Desenhar os wireframes do catálogo.",
+          "bloqueios": ""
+        },
+        {
+          "id": "dd5",
+          "data": "2026-12-11",
+          "feito": "Terminei os wireframes do catálogo e o filtro por ocasião.",
+          "proximo": "Página de detalhe do arranjo.",
+          "bloqueios": "Ainda sem as fotos reais da Flora."
+        }
+      ]
+    },
+    "expo": {
+      "nome": "EcoRota — Expo Tech",
+      "descricao": "App que ajuda a escola a organizar a coleta seletiva e mostrar o impacto de cada turma.",
+      "grupo": {
+        "codigo": "EXPO-1A-03",
+        "nome": "Grupo Raiz",
+        "integrantes": "Lara Mendes, Pedro Alves, Júlia Santos, Caio Nunes",
+        "papel": "Product manager"
+      },
+      "visao": {
+        "problema": "O lixo reciclável da escola acaba misturado com o lixo comum.",
+        "publico": "Alunos, professores e equipe de limpeza da escola."
+      },
+      "stakeholders": [
+        {
+          "id": "xs1",
+          "nome": "Equipe de limpeza da escola",
+          "papel": "Usuários",
+          "interesse": "Alto",
+          "influencia": "Média",
+          "expectativas": "Menos retrabalho para separar o lixo.",
+          "comoAtender": "Entrevista na próxima semana.",
+          "resp": "Júlia Santos"
+        }
+      ],
+      "csd": [
+        {
+          "id": "xc1",
+          "tipo": "Certeza",
+          "texto": "A escola não separa o lixo reciclável hoje",
+          "status": "",
+          "base": "Observação nos intervalos.",
+          "resp": "Pedro Alves"
+        },
+        {
+          "id": "xc2",
+          "tipo": "Suposição",
+          "texto": "Os alunos separariam o lixo se houvesse uma competição entre turmas",
+          "status": "A investigar",
+          "base": "Questionário com as turmas.",
+          "resp": "Lara Mendes"
+        },
+        {
+          "id": "xc3",
+          "tipo": "Dúvida",
+          "texto": "Quem recolhe o material reciclável hoje?",
+          "status": "A investigar",
+          "base": "Perguntar à coordenação.",
+          "resp": "Caio Nunes"
+        }
+      ],
+      "diario": [
+        {
+          "id": "xd1",
+          "data": "2026-12-09",
+          "feito": "Primeira reunião do grupo: escolhemos o tema e dividimos as tarefas.",
+          "proximo": "Observação nos intervalos e entrevista com a equipe de limpeza.",
+          "bloqueios": "",
+          "resp": "Lara Mendes"
+        }
+      ],
+      "pesquisas": [],
+      "benchmark": [],
+      "personas": [],
+      "empatia": [],
+      "jornadas": [],
+      "features": [],
+      "epicos": [],
+      "historias": [],
+      "entregas": [],
+      "sprints": [],
+      "riscos": [],
+      "design": [],
+      "designSystem": [],
+      "testes": [],
+      "pmCanvas": {}
+    }
+  },
+  "atividade": {
+    "2026-11-16": 14,
+    "2026-11-18": 9,
+    "2026-11-23": 22,
+    "2026-11-25": 11,
+    "2026-11-30": 31,
+    "2026-12-02": 8,
+    "2026-12-07": 26,
+    "2026-12-09": 12,
+    "2026-12-11": 19
+  },
+  "exportacoes": 2,
+  "ultimaExportacao": "2026-12-14T02:31:23.798Z",
+  "selo": "02f5402b0113f300c94a129c012a"
+}
