@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão de Produto · App do aluno</title>
+<style>
+:root{
+  --bg:#f5f6f8; --painel:#fff; --tinta:#1c2230; --suave:#667085; --linha:#e4e7ec;
+  --marca:#3a5bd9; --marca-2:#eef2fd; --ok:#127a45; --ok-2:#e3f3ea; --aviso:#a35a00; --aviso-2:#fdf0dc;
+  --ruim:#b42318; --ruim-2:#fdeceb; --raio:10px; --sombra:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tinta);background:var(--bg)}
+#app{display:flex;height:100%}
+a{color:var(--marca);text-decoration:none}
+h1{font-size:22px;margin:0}
+h2{font-size:15px;margin:0 0 12px}
+h3{margin:0;font-size:15px}
+.muted{color:var(--suave)}
+/* lateral */
+aside{width:250px;flex:none;background:#121a2e;color:#cfd6e6;display:flex;flex-direction:column;padding:16px 12px;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 6px 14px;color:#fff}
+.logo i{width:32px;height:32px;flex:none;border-radius:8px;background:var(--marca);display:grid;place-items:center;font-style:normal}
+.logo b{display:block;font-size:14px}
+.logo small{color:#9aa6c0;font-size:12px}
+.seg-prod{display:flex;background:#1d2742;border-radius:8px;padding:3px;margin-bottom:6px}
+.seg-prod button{flex:1;border:0;background:none;color:#cfd6e6;padding:6px;border-radius:6px;font:inherit;cursor:pointer}
+.seg-prod button.on{background:var(--marca);color:#fff;font-weight:600}
+.nome-prod{font-size:12px;color:#9aa6c0;padding:2px 8px 10px}
+.grupo-nav{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#7d89a6;padding:12px 10px 4px}
+nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:#cfd6e6}
+nav a:hover{background:#1d2742}
+nav a.ativo{background:#26345a;color:#fff}
+nav a span{width:16px;text-align:center}
+nav a em{margin-left:auto;font-style:normal;font-size:12px;color:#7d89a6}
+.rodape-nav{margin-top:auto;padding-top:16px;display:grid;gap:8px;font-size:12.5px}
+.rodape-nav .links{text-align:center}
+.rodape-nav .links a{color:#9aa6c0}
+.pendente{color:#ffc56b}.ok-exp{color:#7fd6a5}
+/* conteúdo */
+main{flex:1;overflow:auto;padding:24px 30px 60px}
+#conteudo{max-width:1150px;margin:0 auto}
+.topo{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.topo>div:first-child{margin-right:auto;max-width:720px}
+.topo p{margin:4px 0 0;color:var(--suave)}
+.card{background:var(--painel);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra);padding:18px;margin-bottom:16px}
+.card.sem-pad{padding:0;overflow:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--painel);border:1px solid var(--linha);border-radius:var(--raio);padding:12px 14px;box-shadow:var(--sombra)}
+.kpi b{display:block;font-size:24px;font-weight:600}
+.kpi small{color:var(--suave)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1000px){.duas{grid-template-columns:1fr}}
+.btn{border:1px solid var(--linha);background:#fff;color:var(--tinta);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f2f4f7}
+.btn.primario{background:var(--marca);border-color:var(--marca);color:#fff}
+.btn.primario:hover{filter:brightness(1.08)}
+.btn.perigo{color:var(--ruim);border-color:#f3c3bf}
+.btn.peq{padding:4px 10px;font-size:13px}
+.btn.largo{width:100%;white-space:normal}
+input,select,textarea{font:inherit;color:inherit;border:1px solid #d0d5dd;border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #c7d4fb;border-color:var(--marca)}
+input[readonly],textarea[readonly]{background:#fafbfc}
+.campo{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.campo>span{color:var(--suave);font-weight:500}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.span2{grid-column:span 2}
+.dica{font-size:12.5px;color:var(--suave);margin:4px 0 0}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px}
+.checks label{display:flex;gap:6px;align-items:center}
+.checks input{width:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--linha);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--suave);font-weight:600;background:#fafbfc}
+tr:last-child td{border-bottom:none}
+tr.clicavel{cursor:pointer}
+tr.clicavel:hover td{background:#f8f9fc}
+td.num,th.num{text-align:center}
+td select{padding:4px 6px;font-size:13px;width:auto}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:#f2f4f7;color:#475467;margin:0 4px 4px 0;white-space:nowrap}
+.chip.ok{background:var(--ok-2);color:var(--ok)}.chip.aviso{background:var(--aviso-2);color:var(--aviso)}.chip.ruim{background:var(--ruim-2);color:var(--ruim)}.chip.azul{background:var(--marca-2);color:var(--marca)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.item{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:14px 16px;box-shadow:var(--sombra)}
+.item.editavel{cursor:pointer}
+.item.editavel:hover{border-color:var(--marca)}
+.item header{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.bloco{margin-top:8px}
+.bloco small{display:block;color:var(--suave);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.bloco p{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
+.editavel .bloco p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sub{margin-top:10px;border-top:1px dashed var(--linha);padding-top:8px;font-size:13px}
+.sub li{margin:2px 0}
+.sub ul{margin:4px 0 0;padding-left:18px}
+.vazio{text-align:center;padding:50px 20px;color:var(--suave)}
+.epico-cab{display:flex;gap:10px;align-items:center;padding:12px 14px;background:#fafbfc;border-bottom:1px solid var(--linha)}
+.epico-cab .tit{margin-right:auto}
+.epico-cab .tit button{background:none;border:0;padding:0;font:inherit;font-weight:600;font-size:15px;color:var(--tinta);cursor:pointer;text-align:left}
+.epico-cab .tit button:hover{color:var(--marca)}
+.criterios{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:#475467}
+.barra-prog{height:8px;background:#eef0f3;border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.barra-prog i{display:block;height:100%;background:var(--ok)}
+.lista-check{list-style:none;margin:0;padding:0}
+.lista-check li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--linha)}
+.lista-check li:last-child{border:0}
+.lista-check .ic{width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+.lista-check .ic.ok{background:var(--ok-2);color:var(--ok)}.lista-check .ic.nao{background:var(--aviso-2);color:var(--aviso)}
+.lista-check small{color:var(--suave);display:block}
+.scroll-x{overflow-x:auto}
+table.jornada th{text-transform:none;letter-spacing:0;font-size:13px;min-width:170px;color:var(--tinta)}
+table.jornada th:first-child,table.jornada td:first-child{min-width:110px;color:var(--suave);font-weight:600;font-size:12px;background:#fafbfc}
+table.jornada td{white-space:pre-wrap;font-size:13px}
+.th-btn{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--tinta);cursor:pointer;text-align:left}
+.th-btn:hover{color:var(--marca)}
+.canvas h3{margin-bottom:10px}
+.canvas .campo{margin-bottom:10px}
+.faixa-leitura{background:var(--marca-2);color:var(--marca);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px;font-weight:600}
+.alerta{background:var(--aviso-2);color:#7a4300;border:1px solid #f5d6a8;border-radius:var(--raio);padding:10px 14px;margin-bottom:16px}
+.chip.roxo{background:#f1eafd;color:#6b2fc4}
+/* quadros (CSD, features) */
+.quadro3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:900px){.quadro3{grid-template-columns:1fr}}
+.coluna{background:#eef0f4;border-radius:var(--raio);padding:10px;display:grid;gap:8px;border-top:4px solid var(--suave)}
+.coluna.c-ok{border-top-color:var(--ok)}.coluna.c-aviso{border-top-color:#e39a2d}.coluna.c-azul{border-top-color:var(--marca)}.coluna.c-roxo{border-top-color:#7a3fd1}
+.coluna-cab{padding:2px 4px}.coluna-cab small{display:block;color:var(--suave)}
+.mini{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:10px 12px;box-shadow:var(--sombra)}
+.mini.editavel{cursor:pointer}.mini.editavel:hover{border-color:var(--marca)}
+.mini p{margin:4px 0 0;white-space:pre-wrap;font-size:13px;color:#475467}
+/* PM Canvas */
+.pm-grade{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:1200px){.pm-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.pm-grade{grid-template-columns:1fr}}
+.pm-col{display:grid;gap:10px;align-content:start}
+.pm-tit{background:#121a2e;color:#fff;border-radius:8px;padding:6px 10px;font-weight:600;text-align:center}
+.pm-bloco{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:10px;box-shadow:var(--sombra)}
+.pm-bloco h4{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;gap:6px}
+.pm-bloco h4 a{font-weight:400;font-size:12px}
+.pm-bloco textarea{border-style:dashed;font-size:13px;padding:6px}
+.pm-bloco.ligado{background:#f6f8fd}
+.pm-bloco ul{margin:0;padding-left:16px;font-size:13px}
+/* mapa de empatia */
+.empatia{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empatia .q{border:1px solid var(--linha);border-radius:8px;padding:10px;background:#fafbfc}
+.empatia .q small{display:block;font-weight:600;color:var(--suave);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+.empatia .q p{margin:4px 0 0;white-space:pre-wrap}
+.empatia .dor{background:var(--ruim-2)}.empatia .ganho{background:var(--ok-2)}
+.amostras i{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.12);margin-left:3px;vertical-align:middle}
+.fases{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.fase{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:10px 12px;box-shadow:var(--sombra)}
+.fase small{color:var(--suave);display:block}.fase b{font-size:18px}.fase .barra-prog{margin:6px 0 0}
+/* quadro estilo Jira */
+.seg-vis{display:inline-flex;border:1px solid var(--linha);border-radius:8px;overflow:hidden;background:#fff}
+.seg-vis button{border:0;background:none;padding:6px 14px;font:inherit;cursor:pointer;color:var(--suave)}
+.seg-vis button+button{border-left:1px solid var(--linha)}
+.seg-vis button.on{background:var(--marca-2);color:var(--marca);font-weight:600}
+.barra-filtros{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.filtro{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--suave);min-width:170px}
+.filtro select{padding:6px 8px}
+.resumo-sprint{display:flex;gap:20px;align-items:center;padding:12px 16px}
+.resumo-sprint>div:first-child{flex:1}
+.resumo-pts{min-width:180px;text-align:right}
+.resumo-pts small{display:block;color:var(--suave)}
+.resumo-pts .barra-prog{margin:6px 0 0}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:12px;overflow-x:auto;align-items:start;padding-bottom:6px}
+.kcol{background:#eef0f4;border-radius:var(--raio);padding:10px;min-height:260px;display:flex;flex-direction:column;gap:8px;border-top:4px solid #98a2b3;transition:background .1s}
+.kcol.k1{border-top-color:var(--marca)}.kcol.k2{border-top-color:#e39a2d}.kcol.k3{border-top-color:var(--ok)}
+.kcol.sobre{background:var(--marca-2);outline:2px dashed var(--marca);outline-offset:-2px}
+.kcol-cab{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 2px}
+.kcol-cab span{font-size:12px;color:var(--suave)}
+.kcard{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:10px 12px;box-shadow:var(--sombra);font-size:13px;cursor:pointer}
+.kcard[draggable=true]{cursor:grab}
+.kcard:hover{border-color:var(--marca)}
+.kcard.arrastando{opacity:.4}
+.kcard p{margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.kcard-top{display:flex;justify-content:space-between;align-items:center}
+.kcard-top .chip{margin:0}
+.pts{min-width:24px;height:22px;padding:0 6px;border-radius:11px;background:#eef0f4;color:#344054;font-size:12px;font-weight:600;display:grid;place-items:center}
+.kcard-aviso{color:var(--aviso);font-size:12px;margin-top:2px}
+.kcard-resp{color:var(--suave);font-size:12px;margin-top:4px}
+.kvazio{color:var(--suave);font-size:12.5px;text-align:center;padding:18px 6px;border:1px dashed #cfd4dc;border-radius:8px}
+/* boas-vindas */
+.boas{max-width:560px;margin:6vh auto;padding:0 16px;width:100%}
+.boas .card{padding:28px}
+.boas h1{margin-bottom:6px}
+/* modal */
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,94vw);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(16,24,40,.45)}
+dialog header{padding:18px 20px 0}
+#modalCorpo{padding:14px 20px;max-height:70vh;overflow:auto}
+dialog footer{display:flex;gap:8px;padding:12px 20px 18px}
+dialog footer .esp{flex:1}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#121a2e;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:99;max-width:90vw}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#toast.erro{background:var(--ruim)}
+@media (max-width:800px){#app{flex-direction:column}aside{width:auto;max-height:45vh}.grade2{grid-template-columns:1fr}.span2{grid-column:auto}main{padding:16px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="modal">
+  <form id="modalForm" novalidate>
+    <header><h3 id="modalTitulo"></h3></header>
+    <div id="modalCorpo"></div>
+    <footer>
+      <button type="button" class="btn perigo" id="modalExcluir">Excluir</button>
+      <span class="esp"></span>
+      <button type="button" class="btn" id="modalCancelar">Cancelar</button>
+      <button type="submit" class="btn primario">Salvar</button>
+    </footer>
+  </form>
+</dialog>
+<input type="file" id="arquivoAbrir" accept=".json,application/json" hidden>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============ configuração ============ */
+const LEITURA = new URLSearchParams(location.search).has('leitura');
+const CHAVE = 'gestao-produtos-aluno';
+const FORMATO = 'gestao-produtos-aluno';
+const SAL = 'gp-selo-v1|';
+
+/* ============ utilidades ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const hoje = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtData = s => s ? String(s).slice(0, 10).split('-').reverse().join('/') : '';
+const fmtDataHora = s => { if (!s) return ''; const d = new Date(s); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); };
+const diasDesde = s => s ? Math.floor((new Date(hoje()) - new Date(String(s).slice(0, 10))) / 864e5) : Infinity;
+function toast(msg, erro) { const t = $('#toast'); t.textContent = msg; t.className = 'on' + (erro ? ' erro' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3200); }
+function baixar(nome, conteudo, tipo) {
+  const u = URL.createObjectURL(new Blob([conteudo], {type: tipo}));
+  const a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+function linkSeguro(u, txt) {
+  u = String(u || '').trim();
+  if (!/^https?:\/\//i.test(u)) return esc(u);
+  return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(txt || u)}</a>`;
+}
+/* selo de integridade: detecta arquivos editados fora do app */
+function hash53(str, seed) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0');
+}
+function selar(obj) { const s = SAL + JSON.stringify(obj); return hash53(s, 1) + hash53(s, 7); }
+
+/* ============ modelo ============ */
+const COLECOES = ['stakeholders', 'pesquisas', 'csd', 'benchmark', 'personas', 'empatia', 'jornadas', 'features', 'epicos', 'historias', 'entregas', 'sprints', 'riscos', 'design', 'designSystem', 'testes', 'diario'];
+function produtoVazio(nome) { const p = {nome, descricao: '', visao: {}}; COLECOES.forEach(c => p[c] = []); return p; }
+function normalizarProduto(p, nome, expo) {
+  p = p && typeof p === 'object' ? p : produtoVazio(nome);
+  if (p.nome == null) p.nome = nome;
+  if (!p.visao || typeof p.visao !== 'object') p.visao = {};
+  COLECOES.forEach(c => { if (!Array.isArray(p[c])) p[c] = []; });
+  p.jornadas.forEach(j => { if (!Array.isArray(j.etapas)) j.etapas = []; });
+  if (!p.pmCanvas || typeof p.pmCanvas !== 'object') p.pmCanvas = {};
+  if (expo && (!p.grupo || typeof p.grupo !== 'object')) p.grupo = {codigo: '', nome: '', integrantes: '', papel: ''};
+  return p;
+}
+function nomeIndividual(serie) { return serie === '1' ? 'Marketplace da Flora' : serie === '2' ? 'Assistente Financeiro' : 'Meu produto'; }
+function normalizarEst(d) {
+  d.aluno = d.aluno || {nome: ''};
+  d.produtos = d.produtos || {};
+  d.produtos.individual = normalizarProduto(d.produtos.individual, nomeIndividual(d.aluno.serie), false);
+  d.produtos.expo = normalizarProduto(d.produtos.expo, 'Projeto Expo Tech', true);
+  d.atividade = d.atividade || {};
+  return d;
+}
+
+let est = null;
+const ui = {produto: 'individual', secao: 'inicio', backlogVisao: 'lista', filtros: {}};
+if (!LEITURA) try { ui.backlogVisao = localStorage.getItem('gestao-produtos-aluno-visao') || 'lista'; } catch {}
+const P = () => est.produtos[ui.produto];
+const ehExpo = () => ui.produto === 'expo';
+
+function salvarLocal() {
+  if (LEITURA) return;
+  try { localStorage.setItem(CHAVE, JSON.stringify(est)); }
+  catch (e) { toast('Não foi possível salvar neste navegador. Exporte o arquivo agora!', true); }
+}
+function salvar() {
+  if (LEITURA) return;
+  est.atividade[hoje()] = (est.atividade[hoje()] || 0) + 1;
+  est.alteradoDesdeExport = true;
+  salvarLocal();
+}
+window.addEventListener('beforeunload', e => { if (!LEITURA && est && est.alteradoDesdeExport) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ============ esquemas das seções ============ */
+const PRIORIDADES = [['Must', 'Must · obrigatório'], ['Should', 'Should · importante'], ['Could', 'Could · desejável'], ["Won't", "Won't · não agora"]];
+const NIVEL3 = ['Baixa', 'Média', 'Alta'];
+const IMPACTO3 = ['Baixo', 'Médio', 'Alto'];
+const EMOCOES = [['5', '😄 Muito positiva'], ['4', '🙂 Positiva'], ['3', '😐 Neutra'], ['2', '🙁 Negativa'], ['1', '😣 Muito negativa']];
+const RESP = {k: 'resp', r: 'Responsável no grupo', expo: true, ph: 'Quem do grupo cuida disto'};
+
+const SCHEMA = {
+  stakeholders: {titulo: 'Stakeholders', singular: 'stakeholder', novo: 'Stakeholder',
+    ajuda: 'Pessoas, grupos ou empresas que afetam ou são afetados pelo produto. Mapeie o que cada um espera e como será atendido.',
+    campos: [{k: 'nome', r: 'Nome ou grupo *', req: 1, ph: 'Ex.: Clientes da Flora, Time de marketing, Professor'},
+      {k: 'papel', r: 'Relação com o produto', ph: 'Ex.: usuário final, patrocinador, parceiro'},
+      {k: 'interesse', r: 'Interesse no produto', t: 'sel', op: ['Alto', 'Médio', 'Baixo'], chip: 'Interesse'},
+      {k: 'influencia', r: 'Influência nas decisões', t: 'sel', op: ['Alta', 'Média', 'Baixa'], chip: 'Influência'},
+      {k: 'expectativas', r: 'O que espera do produto', t: 'area'},
+      {k: 'comoAtender', r: 'Como vamos atender e comunicar', t: 'area'}]},
+  pesquisas: {titulo: 'Pesquisas e fontes', singular: 'pesquisa', novo: 'Pesquisa', ordem: 'data-',
+    ajuda: 'Busque dados em fontes confiáveis (institutos de pesquisa, órgãos oficiais, artigos, relatórios de mercado) e registre também entrevistas e questionários. O mais importante são os achados e as fontes.',
+    campos: [{k: 'titulo', r: 'Título *', req: 1, ph: 'Ex.: Dados do mercado de flores no Brasil'},
+      {k: 'tipo', r: 'Tipo', t: 'sel', op: ['Dados de fontes confiáveis', 'Entrevista', 'Questionário', 'Observação', 'Outro']},
+      {k: 'data', r: 'Data', t: 'date'},
+      {k: 'participantes', r: 'Participantes', ph: 'Quem e quantos (se houver)'},
+      {k: 'objetivo', r: 'O que queríamos descobrir', t: 'area'},
+      {k: 'achados', r: 'Principais achados e dados', t: 'area', rows: 4},
+      {k: 'fontes', r: 'Fontes consultadas (um link por linha)', t: 'links', ph: 'https://www.ibge.gov.br/...'},
+      {k: 'evidencia', r: 'Link da evidência (planilha, gravação, formulário)', t: 'link'}, RESP]},
+  csd: {titulo: 'Matriz CSD', singular: 'item da matriz', novo: 'Item',
+    ajuda: 'Organize o que o grupo sabe: Certezas (comprovadas), Suposições (achamos, mas precisamos validar) e Dúvidas (o que ainda não sabemos). Suposições e dúvidas viram perguntas para a pesquisa.',
+    campos: [{k: 'texto', r: 'Item *', req: 1, t: 'area', rows: 2},
+      {k: 'tipo', r: 'Tipo *', t: 'sel', op: ['Certeza', 'Suposição', 'Dúvida']},
+      {k: 'status', r: 'Situação', t: 'sel', op: ['A investigar', 'Validada', 'Refutada']},
+      {k: 'base', r: 'De onde vem ou como vamos validar', t: 'area', rows: 2}, RESP]},
+  benchmark: {titulo: 'Benchmark', singular: 'referência', novo: 'Concorrente / referência',
+    ajuda: 'Analise concorrentes diretos, indiretos e referências de outros mercados: o que fazem bem, o que fazem mal e o que podemos aprender.',
+    campos: [{k: 'nome', r: 'Nome *', req: 1, ph: 'Ex.: Giuliana Flores'},
+      {k: 'tipo', r: 'Tipo', t: 'sel', op: ['Concorrente direto', 'Concorrente indireto', 'Referência / inspiração']},
+      {k: 'link', r: 'Link', t: 'link'},
+      {k: 'oferece', r: 'O que oferece', t: 'area'},
+      {k: 'fortes', r: 'Pontos fortes', t: 'area'},
+      {k: 'fracos', r: 'Pontos fracos', t: 'area'},
+      {k: 'aprender', r: 'O que vamos aproveitar / oportunidade', t: 'area'}, RESP]},
+  empatia: {titulo: 'Mapa de empatia', singular: 'mapa de empatia', novo: 'Mapa de empatia',
+    campos: [{k: 'titulo', r: 'Título *', req: 1, ph: 'Ex.: Mapa de empatia da Mariana'},
+      {k: 'personaId', r: 'Persona', t: 'ref', col: 'personas'},
+      {k: 'pensa', r: 'O que pensa e sente?', t: 'area'},
+      {k: 've', r: 'O que vê?', t: 'area'},
+      {k: 'ouve', r: 'O que ouve?', t: 'area'},
+      {k: 'fala', r: 'O que fala e faz?', t: 'area'},
+      {k: 'dores', r: 'Dores (medos, frustrações, obstáculos)', t: 'area'},
+      {k: 'ganhos', r: 'Ganhos (desejos, necessidades, sucesso)', t: 'area'}]},
+  features: {titulo: 'Mapa de features', singular: 'feature', novo: 'Feature',
+    ajuda: 'Classifique as funcionalidades: <b>Core</b> (essenciais, resolvem o problema principal), <b>Adjacentes</b> (complementam e ampliam o produto para usos próximos) e <b>Transformacionais</b> (inovações que podem mudar o jogo). Ligue cada feature a uma entrega de valor.',
+    campos: [{k: 'nome', r: 'Feature *', req: 1, ph: 'Ex.: Filtro por ocasião'},
+      {k: 'tipo', r: 'Tipo *', t: 'sel', op: ['Core', 'Adjacente', 'Transformacional']},
+      {k: 'entregaId', r: 'Entrega de valor', t: 'ref', col: 'entregas'},
+      {k: 'descricao', r: 'O que faz', t: 'area'},
+      {k: 'valor', r: 'Valor para o usuário / negócio', t: 'area'}, RESP]},
+  designSystem: {titulo: 'Design system', singular: 'elemento', novo: 'Elemento do design system', ordem: 'categoria',
+    ajuda: 'Os elementos que garantem a consistência da UI: cores, tipografia, espaçamentos, ícones e componentes. Use códigos de cor (ex.: #3A5BD9) para aparecerem as amostras.',
+    campos: [{k: 'nome', r: 'Nome *', req: 1, ph: 'Ex.: Cor primária, Botão principal, Título H1'},
+      {k: 'categoria', r: 'Categoria', t: 'sel', op: ['Cores', 'Tipografia', 'Espaçamento e grid', 'Ícones e imagens', 'Componentes', 'Tom de voz', 'Outro']},
+      {k: 'especificacao', r: 'Especificação (valores e regras)', t: 'area', ph: 'Ex.: #3A5BD9 · fonte Inter 24px/32px · raio 8px'},
+      {k: 'uso', r: 'Quando usar', t: 'area'},
+      {k: 'link', r: 'Link no Figma', t: 'link'}, RESP]},
+  personas: {titulo: 'Personas', singular: 'persona', novo: 'Persona',
+    ajuda: 'Personagens que representam os usuários, baseados nas pesquisas.',
+    campos: [{k: 'nome', r: 'Nome da persona *', req: 1},
+      {k: 'idade', r: 'Idade'}, {k: 'ocupacao', r: 'Ocupação'},
+      {k: 'citacao', r: 'Frase que a representa', full: 1},
+      {k: 'contexto', r: 'Contexto e perfil', t: 'area'},
+      {k: 'objetivos', r: 'Objetivos e necessidades', t: 'area'},
+      {k: 'dores', r: 'Dores e frustrações', t: 'area'},
+      {k: 'comportamentos', r: 'Comportamentos e hábitos', t: 'area'}]},
+  jornadas: {titulo: 'Jornadas', singular: 'jornada', novo: 'Jornada',
+    campos: [{k: 'titulo', r: 'Título da jornada *', req: 1, ph: 'Ex.: Comprar um buquê para presente'},
+      {k: 'personaId', r: 'Persona', t: 'ref', col: 'personas'},
+      {k: 'descricao', r: 'Cenário', t: 'area'}]},
+  epicos: {titulo: 'Épicos', singular: 'épico', novo: 'Épico',
+    campos: [{k: 'titulo', r: 'Nome do épico *', req: 1, ph: 'Ex.: Catálogo de produtos'},
+      {k: 'descricao', r: 'Descrição', t: 'area'}]},
+  historias: {titulo: 'Histórias', singular: 'história', novo: 'História',
+    ajudaForm: 'Escreva no formato: <b>Como</b> [tipo de usuário], <b>quero</b> [ação] <b>para</b> [benefício].',
+    padrao: () => ({status: 'Backlog'}),
+    campos: [{k: 'titulo', r: 'História *', req: 1, t: 'area', rows: 2, ph: 'Como cliente, quero filtrar flores por ocasião para encontrar um presente mais rápido'},
+      {k: 'epicoId', r: 'Épico', t: 'ref', col: 'epicos'},
+      {k: 'prioridade', r: 'Prioridade (MoSCoW)', t: 'sel', op: PRIORIDADES},
+      {k: 'criterios', r: 'Critérios de aceite (um por linha)', t: 'area', rows: 4, ph: 'Dado que..., quando..., então...'},
+      {k: 'estimativa', r: 'Estimativa (pontos)', t: 'num'},
+      {k: 'status', r: 'Status', t: 'sel', op: ['Backlog', 'A fazer', 'Fazendo', 'Feito']},
+      {k: 'featureId', r: 'Feature', t: 'ref', col: 'features'},
+      {k: 'entregaId', r: 'Entrega de valor', t: 'ref', col: 'entregas'},
+      {k: 'sprintId', r: 'Sprint', t: 'ref', col: 'sprints'}, RESP]},
+  entregas: {titulo: 'Entregas de valor', singular: 'entrega', novo: 'Entrega de valor', ordem: 'dataPrevista',
+    ajuda: 'Agrupe histórias em entregas (MVP, versão 1, versão 2…). Cada entrega precisa gerar valor claro para algum stakeholder.',
+    campos: [{k: 'nome', r: 'Nome da entrega *', req: 1, ph: 'Ex.: MVP — compra simples'},
+      {k: 'dataPrevista', r: 'Data prevista', t: 'date', chip: 'Prevista'},
+      {k: 'status', r: 'Status', t: 'sel', op: ['Planejada', 'Em andamento', 'Entregue']},
+      {k: 'valor', r: 'Que valor entrega e para quem', t: 'area'},
+      {k: 'stakeholderIds', r: 'Stakeholders atendidos', t: 'refs', col: 'stakeholders', vazio: 'stakeholders'},
+      {k: 'criterios', r: 'Como saberemos que deu certo', t: 'area'}, RESP]},
+  sprints: {titulo: 'Sprints', singular: 'sprint', novo: 'Sprint', ordem: 'inicio',
+    ajuda: 'Planeje cada sprint com um objetivo claro. Ao terminar, registre o resultado e a retrospectiva. As histórias entram na sprint pelo Backlog.',
+    campos: [{k: 'nome', r: 'Nome *', req: 1, ph: 'Ex.: Sprint 1'},
+      {k: 'inicio', r: 'Início', t: 'date', chip: 'Início'}, {k: 'fim', r: 'Fim', t: 'date', chip: 'Fim'},
+      {k: 'objetivo', r: 'Objetivo da sprint', t: 'area'},
+      {k: 'resultado', r: 'O que foi entregue', t: 'area'},
+      {k: 'retroBem', r: 'Retrospectiva: o que foi bem', t: 'area'},
+      {k: 'retroMelhorar', r: 'Retrospectiva: o que melhorar', t: 'area'},
+      {k: 'retroAcoes', r: 'Ações para a próxima sprint', t: 'area'}]},
+  riscos: {titulo: 'Riscos', singular: 'risco', novo: 'Risco',
+    ajuda: 'O que pode dar errado? Avalie probabilidade e impacto e planeje como evitar (mitigação) e o que fazer se acontecer (contingência).',
+    campos: [{k: 'descricao', r: 'Risco *', req: 1, t: 'area', rows: 2, ph: 'Ex.: Não conseguir integrar o pagamento a tempo'},
+      {k: 'categoria', r: 'Categoria', t: 'sel', op: ['Técnico', 'Prazo', 'Negócio', 'Usuário / adoção', 'Equipe', 'Legal / segurança', 'Outro']},
+      {k: 'status', r: 'Status', t: 'sel', op: ['Aberto', 'Em mitigação', 'Resolvido', 'Aconteceu']},
+      {k: 'probabilidade', r: 'Probabilidade', t: 'sel', op: NIVEL3, chip: 'Prob.'},
+      {k: 'impacto', r: 'Impacto', t: 'sel', op: IMPACTO3, chip: 'Impacto'},
+      {k: 'mitigacao', r: 'Plano de mitigação (como evitar)', t: 'area'},
+      {k: 'contingencia', r: 'Plano de contingência (se acontecer)', t: 'area'}, RESP]},
+  design: {titulo: 'Protótipos e UI', singular: 'item de protótipo/UI', novo: 'Protótipo ou tela', ordem: 'data-',
+    ajuda: 'Do rascunho à interface final: wireframes, fluxos, protótipos navegáveis e telas de UI. Cole o link do Figma e explique as decisões de design.',
+    campos: [{k: 'titulo', r: 'Título *', req: 1, ph: 'Ex.: Protótipo do checkout v2'},
+      {k: 'tipo', r: 'Tipo', t: 'sel', op: ['Wireframe', 'Fluxo de navegação', 'Arquitetura da informação', 'Protótipo navegável', 'Tela de UI (alta fidelidade)', 'Outro']},
+      {k: 'data', r: 'Data', t: 'date'},
+      {k: 'link', r: 'Link (Figma ou outro)', t: 'link'},
+      {k: 'decisao', r: 'Decisões de design e por quê', t: 'area', rows: 4},
+      {k: 'evidencia', r: 'Link de evidência extra', t: 'link'}, RESP]},
+  testes: {titulo: 'Testes de usuário', singular: 'teste', novo: 'Teste de usuário', ordem: 'data-',
+    ajuda: 'Faça rodadas de testes: planeje o roteiro, teste com pessoas reais, registre o que descobriu e o que vai mudar antes da próxima rodada.',
+    campos: [{k: 'titulo', r: 'Título *', req: 1, ph: 'Ex.: Teste de usabilidade do cadastro'},
+      {k: 'rodada', r: 'Rodada', t: 'num', chip: 'Rodada'},
+      {k: 'data', r: 'Data', t: 'date'},
+      {k: 'participantes', r: 'Participantes', ph: 'Quem e quantos', full: 1},
+      {k: 'objetivo', r: 'Objetivo do teste', t: 'area'},
+      {k: 'tarefas', r: 'Roteiro: tarefas pedidas ao usuário', t: 'area', rows: 4},
+      {k: 'achados', r: 'O que descobrimos', t: 'area', rows: 4},
+      {k: 'mudancas', r: 'O que vamos mudar por causa disso', t: 'area'},
+      {k: 'evidencia', r: 'Link da evidência (gravação, fotos, planilha)', t: 'link'}, RESP]},
+  diario: {titulo: 'Diário de bordo', singular: 'registro', novo: 'Registro', ordem: 'data-',
+    padrao: () => ({data: hoje()}),
+    ajuda: 'Um registro rápido a cada aula: o que fez, o que vem a seguir e o que está travando.',
+    campos: [{k: 'data', r: 'Data *', req: 1, t: 'date'}, RESP,
+      {k: 'feito', r: 'O que fiz hoje *', req: 1, t: 'area'},
+      {k: 'proximo', r: 'Próximos passos', t: 'area'},
+      {k: 'bloqueios', r: 'Dificuldades / bloqueios', t: 'area'}]}
+};
+const ETAPA = [{k: 'nome', r: 'Etapa *', req: 1, ph: 'Ex.: Descobre a loja'},
+  {k: 'emocao', r: 'Emoção', t: 'sel', op: EMOCOES},
+  {k: 'acoes', r: 'O que a persona faz', t: 'area'},
+  {k: 'pensamentos', r: 'O que pensa / sente', t: 'area'},
+  {k: 'dores', r: 'Dores', t: 'area'},
+  {k: 'oportunidades', r: 'Oportunidades para o produto', t: 'area'}];
+
+const SECOES = [
+  ['inicio', 'Visão geral', '◎'],
+  ['__Estratégia e projeto'],
+  ['visao', 'Proposta de valor', '◆'],
+  ['pmcanvas', 'PM Canvas', '▦'],
+  ['stakeholders', 'Stakeholders', '☍'],
+  ['riscos', 'Riscos', '⚠'],
+  ['features', 'Mapa de features', '✦'],
+  ['__1 · Pesquisa'],
+  ['pesquisas', 'Pesquisas e fontes', '⌕'],
+  ['csd', 'Matriz CSD', '?'],
+  ['benchmark', 'Benchmark', '⇄'],
+  ['__2 · Entender o usuário'],
+  ['personas', 'Personas', '☺'],
+  ['empatia', 'Mapa de empatia', '♡'],
+  ['jornadas', 'Jornadas', '➝'],
+  ['__3 · Protótipo e UI'],
+  ['design', 'Protótipos e UI', '✎'],
+  ['designSystem', 'Design system', '◐'],
+  ['__4 · Testes'],
+  ['testes', 'Testes de usuário', '✓'],
+  ['__Planejamento e entrega'],
+  ['backlog', 'Backlog', '≡'],
+  ['entregas', 'Entregas de valor', '★'],
+  ['sprints', 'Sprints', '↻'],
+  ['diario', 'Diário de bordo', '✐']
+];
+
+/* PM Canvas: blocos de texto e blocos ligados a outras seções (@) */
+const PM_COLUNAS = [
+  ['Por quê?', [['justificativa', 'Justificativas', 'Que problema ou situação atual justifica o projeto?'], ['objetivo', 'Objetivo SMART', 'Específico, mensurável, alcançável, relevante e com prazo'], ['beneficios', 'Benefícios', 'O que melhora depois que o projeto for entregue?']]],
+  ['O quê?', [['produto', 'Produto', 'O que será entregue ao final'], ['requisitos', 'Requisitos', 'O que o produto precisa ter ou fazer (um por linha)']]],
+  ['Quem?', [['@stakeholders', 'Stakeholders externos'], ['equipe', 'Equipe', 'Quem participa e o papel de cada um']]],
+  ['Como?', [['premissas', 'Premissas', 'O que consideramos verdadeiro para o projeto dar certo'], ['@entregas', 'Grupos de entrega'], ['restricoes', 'Restrições', 'Limites de prazo, recursos, tecnologia ou regras']]],
+  ['Quando e quanto?', [['@riscos', 'Riscos'], ['linhaTempo', 'Linha do tempo', 'Marcos e datas principais'], ['custos', 'Custos', 'Recursos, ferramentas e custos estimados']]]
+];
+const PM_TEXTO = PM_COLUNAS.flatMap(c => c[1]).map(b => b[0]).filter(k => !k.startsWith('@'));
+const FASES = [['Projeto', ['Proposta de valor', 'PM Canvas', 'Stakeholders', 'Riscos', 'Mapa de features']], ['1 · Pesquisa', ['Pesquisa', 'Matriz CSD', 'Benchmark']],
+  ['2 · Usuário', ['Personas e empatia', 'Jornada']], ['3 · Protótipo e UI', ['Protótipo e UI', 'Design system']], ['4 · Testes', ['Testes de usuário']],
+  ['Planejamento', ['Backlog', 'Entregas de valor', 'Sprints', 'Diário de bordo']]];
+const linhasLink = s => String(s || '').split(/\r?\n/).map(x => x.trim()).filter(x => /^https?:\/\//i.test(x));
+
+const tituloDe = (col, it) => it ? (it[SCHEMA[col].campos[0].k] || '(sem título)') : '';
+const achar = (col, id) => P()[col].find(x => x.id === id);
+const valorNum = {Baixa: 1, Baixo: 1, Média: 2, Médio: 2, Alta: 3, Alto: 3};
+const pontuacaoRisco = r => (valorNum[r.probabilidade] || 0) * (valorNum[r.impacto] || 0);
+const ordemPri = {Must: 0, Should: 1, Could: 2, "Won't": 3};
+
+/* ============ análise (checklist de gestão) ============ */
+function analisar(p) {
+  const r = [], add = (area, ok, msg) => r.push({area, ok: !!ok, msg});
+  const v = p.visao || {}, H = p.historias;
+  add('Proposta de valor', v.problema && v.publico && v.solucao, v.problema && v.publico && v.solucao ? 'Problema, público-alvo e solução definidos' : 'Defina o problema, o público-alvo e a solução');
+  add('Proposta de valor', v.dores && v.aliviadores && v.ganhos && v.criadores, v.dores && v.aliviadores && v.ganhos && v.criadores ? 'Canvas de proposta de valor completo' : 'Complete o canvas: dores × aliviadores e ganhos × criadores de ganho');
+  add('Stakeholders', p.stakeholders.length >= 2, p.stakeholders.length >= 2 ? `${p.stakeholders.length} stakeholders mapeados` : 'Mapeie pelo menos 2 stakeholders');
+  const pm = p.pmCanvas || {}, blocosPm = PM_TEXTO.filter(k => String(pm[k] || '').trim()).length;
+  add('PM Canvas', blocosPm === PM_TEXTO.length, blocosPm === PM_TEXTO.length ? 'Todos os blocos de texto do PM Canvas preenchidos' : `PM Canvas: ${blocosPm} de ${PM_TEXTO.length} blocos de texto preenchidos`);
+  if (pm.objetivo) { const smart = /\d/.test(pm.objetivo); add('PM Canvas', smart, smart ? 'Objetivo com meta mensurável' : 'Objetivo SMART sem número, prazo ou meta mensurável'); }
+  const fT = t => p.features.filter(f => f.tipo === t).length;
+  const fOk = fT('Core') && fT('Adjacente') && fT('Transformacional');
+  add('Mapa de features', fOk, fOk ? `Features: ${fT('Core')} core, ${fT('Adjacente')} adjacente(s), ${fT('Transformacional')} transformacional(is)` : 'Mapeie features core, adjacentes e transformacionais');
+  if (p.features.length) { const semE = p.features.filter(f => !f.entregaId).length; add('Mapa de features', !semE, semE ? `${semE} feature(s) fora de qualquer entrega de valor` : 'Todas as features estão ligadas a entregas de valor'); }
+  const pesqOk = p.pesquisas.filter(x => x.achados).length;
+  add('Pesquisa', pesqOk, pesqOk ? `${pesqOk} pesquisa(s) com achados registrados` : 'Registre pelo menos uma pesquisa com achados');
+  const nFontes = p.pesquisas.reduce((a, x) => a + linhasLink(x.fontes).length, 0);
+  add('Pesquisa', nFontes >= 3, nFontes >= 3 ? `${nFontes} fontes consultadas com link` : `Registre pelo menos 3 fontes com link (${nFontes} até agora)`);
+  const cT = t => p.csd.filter(c => c.tipo === t).length;
+  const csdOk = cT('Certeza') && cT('Suposição') && cT('Dúvida');
+  add('Matriz CSD', csdOk, csdOk ? `Matriz CSD: ${cT('Certeza')} certezas, ${cT('Suposição')} suposições, ${cT('Dúvida')} dúvidas` : 'Preencha a matriz CSD com certezas, suposições e dúvidas');
+  if (csdOk) { const inv = p.csd.filter(c => c.tipo !== 'Certeza' && c.status && c.status !== 'A investigar').length; add('Matriz CSD', inv, inv ? `${inv} suposição(ões)/dúvida(s) já validadas ou refutadas` : 'Nenhuma suposição ou dúvida investigada ainda'); }
+  const bOk = p.benchmark.filter(b => b.fortes || b.fracos).length;
+  add('Benchmark', bOk >= 2, bOk >= 2 ? `${bOk} concorrentes/referências analisados` : 'Analise pelo menos 2 concorrentes ou referências');
+  add('Personas e empatia', p.personas.length, p.personas.length ? `${p.personas.length} persona(s)` : 'Crie pelo menos uma persona');
+  add('Personas e empatia', p.empatia.length, p.empatia.length ? `${p.empatia.length} mapa(s) de empatia` : 'Faça o mapa de empatia da persona');
+  const jOk = p.jornadas.some(j => j.etapas.length >= 3);
+  add('Jornada', jOk, jOk ? 'Jornada mapeada com 3 ou mais etapas' : 'Mapeie uma jornada com pelo menos 3 etapas');
+  add('Backlog', H.length >= 5 && p.epicos.length, H.length >= 5 && p.epicos.length ? `${H.length} histórias em ${p.epicos.length} épico(s)` : 'Organize o backlog em épicos com pelo menos 5 histórias');
+  if (H.length) {
+    const semCrit = H.filter(h => !String(h.criterios || '').trim()).length;
+    add('Backlog', !semCrit, semCrit ? `${semCrit} história(s) sem critérios de aceite` : 'Todas as histórias têm critérios de aceite');
+    const fora = H.filter(h => !/\bcomo\b[\s\S]+\bquero\b[\s\S]+\bpara\b/i.test(h.titulo || '')).length;
+    add('Backlog', !fora, fora ? `${fora} história(s) fora do formato "Como…, quero…, para…"` : 'Histórias escritas no formato de user story');
+    const semPri = H.filter(h => !h.prioridade || h.estimativa == null || h.estimativa === '').length;
+    add('Backlog', !semPri, semPri ? `${semPri} história(s) sem prioridade ou estimativa` : 'Histórias priorizadas e estimadas');
+  }
+  add('Entregas de valor', p.entregas.length, p.entregas.length ? `${p.entregas.length} entrega(s) de valor planejada(s)` : 'Planeje pelo menos uma entrega de valor (ex.: MVP)');
+  if (p.entregas.length) {
+    const semSt = p.entregas.filter(e => !(e.stakeholderIds || []).length).length;
+    add('Entregas de valor', !semSt, semSt ? `${semSt} entrega(s) sem stakeholder atendido` : 'Toda entrega indica quais stakeholders atende');
+    const semH = p.entregas.filter(e => !H.some(h => h.entregaId === e.id)).length;
+    add('Entregas de valor', !semH, semH ? `${semH} entrega(s) sem histórias` : 'Toda entrega tem histórias associadas');
+  }
+  const mustSem = H.filter(h => h.prioridade === 'Must' && !h.entregaId).length;
+  if (mustSem) add('Entregas de valor', false, `${mustSem} história(s) Must fora de qualquer entrega`);
+  add('Sprints', p.sprints.length, p.sprints.length ? `${p.sprints.length} sprint(s) planejada(s)` : 'Planeje a primeira sprint');
+  if (p.sprints.length) {
+    const semObj = p.sprints.filter(s => !s.objetivo).length;
+    add('Sprints', !semObj, semObj ? `${semObj} sprint(s) sem objetivo` : 'Todas as sprints têm objetivo');
+    const semH = p.sprints.filter(s => !H.some(h => h.sprintId === s.id)).length;
+    add('Sprints', !semH, semH ? `${semH} sprint(s) sem histórias` : 'Todas as sprints têm histórias');
+    const semRetro = p.sprints.filter(s => s.fim && s.fim < hoje() && !s.retroBem && !s.retroMelhorar).length;
+    if (semRetro) add('Sprints', false, `${semRetro} sprint(s) encerrada(s) sem retrospectiva`);
+  }
+  add('Riscos', p.riscos.length >= 3, p.riscos.length >= 3 ? `${p.riscos.length} riscos mapeados` : 'Mapeie pelo menos 3 riscos');
+  if (p.riscos.length) {
+    const semMit = p.riscos.filter(x => !x.mitigacao).length;
+    add('Riscos', !semMit, semMit ? `${semMit} risco(s) sem plano de mitigação` : 'Todos os riscos têm plano de mitigação');
+  }
+  const dOk = p.design.filter(d => /^https?:\/\//i.test(d.link || '')).length;
+  add('Protótipo e UI', dOk, dOk ? `${dOk} protótipo(s)/tela(s) com link` : 'Registre wireframes ou protótipos com link do Figma');
+  const dsCat = new Set(p.designSystem.map(d => d.categoria).filter(Boolean));
+  const dsOk = dsCat.has('Cores') && dsCat.has('Tipografia') && dsCat.has('Componentes');
+  add('Design system', dsOk, dsOk ? `Design system com ${p.designSystem.length} elementos em ${dsCat.size} categorias` : 'Defina no design system pelo menos cores, tipografia e componentes');
+  const tOk = p.testes.filter(t => t.achados).length;
+  add('Testes de usuário', tOk, tOk ? `${tOk} teste(s) com achados` : 'Faça e registre pelo menos um teste com usuários');
+  if (tOk) { const semM = p.testes.filter(t => t.achados && !t.mudancas).length; if (semM) add('Testes de usuário', false, `${semM} teste(s) sem mudanças decididas a partir dos achados`); }
+  const recente = p.diario.some(d => diasDesde(d.data) <= 14);
+  add('Diário de bordo', recente, recente ? 'Diário atualizado nas últimas 2 semanas' : 'Nenhum registro no diário nas últimas 2 semanas');
+  return r;
+}
+
+/* ============ componentes ============ */
+function campoHtml(c, v) {
+  const req = c.req ? ' required' : '', ph = c.ph ? ` placeholder="${esc(c.ph)}"` : '';
+  let h;
+  switch (c.t) {
+    case 'area': case 'links': h = `<textarea name="${c.k}" rows="${c.rows || 3}"${req}${ph}>${esc(v)}</textarea>`; break;
+    case 'sel': h = `<select name="${c.k}"${/\*$/.test(c.r) ? ' required' : ''}><option value="">—</option>${c.op.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${ov === v ? 'selected' : ''}>${esc(ol)}</option>`; }).join('')}</select>`; break;
+    case 'ref': h = `<select name="${c.k}"><option value="">—</option>${P()[c.col].map(x => `<option value="${x.id}" ${x.id === v ? 'selected' : ''}>${esc(tituloDe(c.col, x))}</option>`).join('')}</select>`; break;
+    case 'refs': {
+      const sel = new Set(v || []), itens = P()[c.col];
+      h = itens.length ? `<div class="checks">${itens.map(x => `<label><input type="checkbox" name="${c.k}" value="${x.id}" ${sel.has(x.id) ? 'checked' : ''}> ${esc(tituloDe(c.col, x))}</label>`).join('')}</div>` : `<p class="dica">Cadastre ${c.vazio} primeiro.</p>`;
+      return `<div class="campo span2"><span>${c.r}</span>${h}</div>`;
+    }
+    case 'date': h = `<input type="date" name="${c.k}" value="${esc(v)}"${req}>`; break;
+    case 'num': h = `<input type="number" min="0" step="any" name="${c.k}" value="${esc(v)}">`; break;
+    case 'link': h = `<input type="url" name="${c.k}" value="${esc(v)}" placeholder="https://...">`; break;
+    default: h = `<input name="${c.k}" value="${esc(v)}"${req}${ph}>`;
+  }
+  return `<label class="campo ${c.t === 'area' || c.t === 'links' || c.full ? 'span2' : ''}"><span>${c.r}</span>${h}</label>`;
+}
+const camposAtivos = campos => campos.filter(c => !c.expo || ehExpo());
+const formCampos = (campos, it) => `<div class="grade2">${camposAtivos(campos).map(c => campoHtml(c, it[c.k])).join('')}</div>`;
+function lerForm(form, campos) {
+  const fd = new FormData(form), o = {};
+  for (const c of camposAtivos(campos)) {
+    if (c.t === 'refs') o[c.k] = fd.getAll(c.k);
+    else if (c.t === 'num') { const n = parseFloat(String(fd.get(c.k) || '').replace(',', '.')); o[c.k] = isNaN(n) ? null : n; }
+    else o[c.k] = String(fd.get(c.k) ?? '').trim();
+  }
+  return o;
+}
+function valorTexto(c, v) {
+  if (c.t === 'date') return fmtData(v);
+  if (c.t === 'sel') { const o = c.op.find(x => (Array.isArray(x) ? x[0] : x) === v); return o ? (Array.isArray(o) ? o[1] : o) : v; }
+  if (c.t === 'ref') return tituloDe(c.col, achar(c.col, v));
+  return v;
+}
+const cab = (titulo, ajuda, botoes = '') => `<div class="topo"><div><h1>${titulo}</h1>${ajuda ? `<p>${ajuda}</p>` : ''}</div>${LEITURA ? '' : botoes}</div>`;
+const vazioHtml = msg => `<div class="card vazio">${msg}</div>`;
+const corChip = v => ({Alta: 'ruim', Alto: 'ruim', Must: 'ruim', Média: 'aviso', Médio: 'aviso', Should: 'aviso', Feito: 'ok', Entregue: 'ok', Resolvido: 'ok', Aconteceu: 'ruim', Fazendo: 'azul', 'Em andamento': 'azul', 'Em mitigação': 'azul'}[v] || '');
+
+function cardItem(col, it) {
+  const s = SCHEMA[col], [tc, ...resto] = camposAtivos(s.campos);
+  const chips = resto.filter(c => ['sel', 'date', 'num', 'ref'].includes(c.t) && it[c.k] != null && it[c.k] !== '')
+    .map(c => `<span class="chip ${corChip(it[c.k])}">${c.chip ? c.chip + ': ' : ''}${esc(valorTexto(c, it[c.k]))}</span>`).join('');
+  const textos = resto.filter(c => !['sel', 'date', 'num', 'ref'].includes(c.t) && (Array.isArray(it[c.k]) ? it[c.k].length : it[c.k]))
+    .map(c => {
+      let v;
+      if (c.t === 'link') v = linkSeguro(it[c.k], 'Abrir link ↗');
+      else if (c.t === 'links') v = String(it[c.k]).split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => linkSeguro(l)).join('<br>');
+      else if (c.t === 'refs') v = it[c.k].map(id => esc(tituloDe(c.col, achar(c.col, id)))).filter(Boolean).join(', ');
+      else v = esc(it[c.k]);
+      return `<div class="bloco"><small>${c.r.replace(' *', '')}</small><p>${v}</p></div>`;
+    }).join('');
+  const extra = s.extra ? s.extra(it) : '', depois = s.depois ? s.depois(it) : '';
+  return `<article class="item ${LEITURA ? '' : 'editavel'}" data-act="editar" data-col="${col}" data-id="${it.id}">
+    <header><h3>${esc(it[tc.k])}</h3>${extra}</header>${chips ? `<div>${chips}</div>` : ''}${textos}${depois}</article>`;
+}
+function ordenar(col, itens) {
+  const o = SCHEMA[col].ordem; itens = itens.slice();
+  if (col === 'riscos') return itens.sort((a, b) => pontuacaoRisco(b) - pontuacaoRisco(a));
+  if (!o) return itens;
+  const desc = o.endsWith('-'), k = o.replace('-', '');
+  return itens.sort((a, b) => (desc ? -1 : 1) * String(a[k] || '').localeCompare(String(b[k] || '')));
+}
+function telaLista(col) {
+  const s = SCHEMA[col], itens = ordenar(col, P()[col]);
+  return cab(s.titulo, s.ajuda, `<button class="btn primario" data-act="novo" data-col="${col}">+ ${s.novo}</button>`) +
+    (itens.length ? `<div class="cards">${itens.map(it => cardItem(col, it)).join('')}</div>` : vazioHtml(`Nenhum ${s.singular} ainda.`));
+}
+
+/* extras de cartões */
+SCHEMA.riscos.extra = r => { const p = pontuacaoRisco(r); if (!p) return ''; const [c, t] = p >= 6 ? ['ruim', 'Alto'] : p >= 3 ? ['aviso', 'Médio'] : ['ok', 'Baixo']; return `<span class="chip ${c}" title="Probabilidade × impacto">Risco ${t} (${p})</span>`; };
+SCHEMA.sprints.depois = s => {
+  const hs = P().historias.filter(h => h.sprintId === s.id);
+  if (!hs.length) return '<div class="sub muted">Nenhuma história nesta sprint. Associe histórias pelo Backlog.</div>';
+  const pts = hs.reduce((a, h) => a + (+h.estimativa || 0), 0), feitos = hs.filter(h => h.status === 'Feito');
+  return `<div class="sub"><b>${hs.length} histórias · ${pts} pts</b> <span class="muted">(${feitos.length} feitas)</span><ul>${hs.map(h => `<li>${esc(h.titulo)} <span class="chip ${corChip(h.status)}">${esc(h.status || '—')}</span></li>`).join('')}</ul></div>`;
+};
+SCHEMA.entregas.depois = e => {
+  const hs = P().historias.filter(h => h.entregaId === e.id), fs = P().features.filter(f => f.entregaId === e.id);
+  const feitos = hs.filter(h => h.status === 'Feito').length;
+  return (fs.length ? `<div class="sub"><b>Features</b><div style="margin-top:4px">${fs.map(f => `<span class="chip ${corFeature(f.tipo)}">${esc(f.nome)}</span>`).join('')}</div></div>` : '<div class="sub muted">Nenhuma feature nesta entrega. Ligue features pelo Mapa de features.</div>') +
+    (hs.length ? `<div class="sub"><b>${hs.length} histórias</b> <span class="muted">(${feitos} feitas)</span><ul>${hs.map(h => `<li>${esc(h.titulo)}</li>`).join('')}</ul></div>` : '<div class="sub muted">Nenhuma história nesta entrega. Associe histórias pelo Backlog.</div>');
+};
+const corFeature = t => ({Core: 'azul', Adjacente: 'ok', Transformacional: 'roxo'}[t] || '');
+SCHEMA.designSystem.extra = d => {
+  const cores = (String(d.especificacao || '').match(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi) || []).slice(0, 8);
+  return cores.length ? `<span class="amostras">${cores.map(c => `<i style="background:${c}" title="${c}"></i>`).join('')}</span>` : '';
+};
+
+/* quadros em colunas (Matriz CSD e Mapa de features) */
+function miniCard(col, it, titulo, corpo) {
+  return `<div class="mini ${LEITURA ? '' : 'editavel'}" data-act="editar" data-col="${col}" data-id="${it.id}"><b style="white-space:pre-wrap">${esc(titulo)}</b>${corpo}</div>`;
+}
+function quadro(col, colunas, corpoDe) {
+  return `<div class="quadro3">${colunas.map(([tipo, tit, sub, cls]) => {
+    const its = P()[col].filter(x => x.tipo === tipo);
+    return `<div class="coluna ${cls}"><div class="coluna-cab"><b>${tit}</b> <span class="muted">${its.length}</span><small>${sub}</small></div>
+      ${its.map(it => corpoDe(it)).join('')}${LEITURA ? '' : `<button class="btn peq largo" data-act="novo" data-col="${col}" data-tipo="${tipo}">+ ${tipo}</button>`}</div>`;
+  }).join('')}</div>`;
+}
+function telaCsd() {
+  const s = SCHEMA.csd;
+  return cab(s.titulo, s.ajuda) + quadro('csd', [['Certeza', 'Certezas', 'O que já sabemos e está comprovado', 'c-ok'], ['Suposição', 'Suposições', 'O que achamos, mas precisa ser validado', 'c-aviso'], ['Dúvida', 'Dúvidas', 'O que ainda não sabemos', 'c-azul']],
+    c => miniCard('csd', c, c.texto, `${c.status && c.tipo !== 'Certeza' ? `<div style="margin-top:6px"><span class="chip ${{Validada: 'ok', Refutada: 'ruim'}[c.status] || ''}">${esc(c.status)}</span></div>` : ''}${c.base ? `<p>${esc(c.base)}</p>` : ''}${ehExpo() && c.resp ? `<p class="muted">Resp.: ${esc(c.resp)}</p>` : ''}`));
+}
+function telaFeatures() {
+  const s = SCHEMA.features;
+  return cab(s.titulo, s.ajuda) + quadro('features', [['Core', 'Core', 'Essenciais: resolvem o problema principal', 'c-azul'], ['Adjacente', 'Adjacentes', 'Complementam e ampliam o produto', 'c-ok'], ['Transformacional', 'Transformacionais', 'Inovações que podem mudar o jogo', 'c-roxo']],
+    f => { const ent = achar('entregas', f.entregaId), nh = P().historias.filter(h => h.featureId === f.id).length;
+      return miniCard('features', f, f.nome, `${f.descricao ? `<p>${esc(f.descricao)}</p>` : ''}${f.valor ? `<p><b>Valor:</b> ${esc(f.valor)}</p>` : ''}
+        <div style="margin-top:6px">${ent ? `<span class="chip azul">★ ${esc(ent.nome)}</span>` : '<span class="chip aviso">sem entrega de valor</span>'}${nh ? `<span class="chip">${nh} história(s)</span>` : ''}</div>`); });
+}
+function telaEmpatia() {
+  const ms = P().empatia, s = SCHEMA.empatia;
+  const q = (m, k, r, cls = '') => `<div class="q ${cls}"><small>${r}</small><p>${esc(m[k]) || '<span class="muted">—</span>'}</p></div>`;
+  return cab(s.titulo, 'Coloque-se no lugar da persona: o que ela pensa, sente, vê, ouve, fala e faz, quais são as dores e o que ela deseja.',
+      `<button class="btn primario" data-act="novo" data-col="empatia">+ Mapa de empatia</button>`) +
+    (ms.length ? ms.map(m => { const pe = achar('personas', m.personaId);
+      return `<div class="card"><h2><button class="th-btn" data-act="editar" data-col="empatia" data-id="${m.id}">${esc(m.titulo)}</button> <span class="muted" style="font-weight:400">${pe ? '· ' + esc(pe.nome) : ''}</span></h2>
+        <div class="empatia">${q(m, 'pensa', 'Pensa e sente')}${q(m, 'fala', 'Fala e faz')}${q(m, 've', 'Vê')}${q(m, 'ouve', 'Ouve')}${q(m, 'dores', 'Dores', 'dor')}${q(m, 'ganhos', 'Ganhos', 'ganho')}</div></div>`; }).join('')
+      : vazioHtml('Nenhum mapa de empatia ainda. Crie a persona e depois o mapa dela.'));
+}
+function telaPmCanvas() {
+  const p = P(), pm = p.pmCanvas, ro = LEITURA ? ' readonly' : '';
+  const ligado = {
+    stakeholders: () => p.stakeholders.map(s => `<li>${esc(s.nome)}</li>`).join(''),
+    entregas: () => p.entregas.map(e => `<li>${esc(e.nome)}${e.dataPrevista ? ` <span class="muted">(${fmtData(e.dataPrevista)})</span>` : ''}</li>`).join(''),
+    riscos: () => ordenar('riscos', p.riscos).map(r => `<li>${esc(r.descricao)}${pontuacaoRisco(r) >= 6 ? ' <span class="chip ruim">alto</span>' : ''}</li>`).join('')
+  };
+  const bloco = ([k, t, dica]) => {
+    if (k.startsWith('@')) { const col = k.slice(1), itens = ligado[col]();
+      return `<div class="pm-bloco ligado"><h4>${t}<a href="#" data-act="secao" data-id="${col}">${LEITURA ? 'ver' : 'editar'} ›</a></h4>${itens ? `<ul>${itens}</ul>` : '<p class="dica" style="margin:0">Preencha na seção ' + t + '.</p>'}</div>`; }
+    return `<div class="pm-bloco"><h4>${t}</h4><textarea data-campo="pm.${k}" rows="4" placeholder="${esc(dica)}"${ro}>${esc(pm[k])}</textarea></div>`;
+  };
+  return cab('PM Canvas', 'O projeto em uma página. Stakeholders, grupos de entrega e riscos vêm das próprias seções; os outros blocos você preenche aqui (salvam sozinhos).') +
+    `<div class="pm-grade">${PM_COLUNAS.map(([tit, blocos]) => `<div class="pm-col"><div class="pm-tit">${tit}</div>${blocos.map(bloco).join('')}</div>`).join('')}</div>`;
+}
+
+/* ============ telas ============ */
+function campoAuto(rotulo, caminho, valor, area, cls = '') {
+  const ro = LEITURA ? ' readonly' : '';
+  return `<label class="campo ${cls}"><span>${rotulo}</span>${area ? `<textarea data-campo="${caminho}" rows="${area}"${ro}>${esc(valor)}</textarea>` : `<input data-campo="${caminho}" value="${esc(valor)}"${ro}>`}</label>`;
+}
+function telaInicio() {
+  const p = P(), expo = ehExpo(), an = analisar(p), ok = an.filter(x => x.ok).length, pct = Math.round(ok / an.length * 100);
+  const H = p.historias, ptsFeitos = H.filter(h => h.status === 'Feito').reduce((a, h) => a + (+h.estimativa || 0), 0), ptsTot = H.reduce((a, h) => a + (+h.estimativa || 0), 0);
+  const g = p.grupo || {};
+  return cab(expo ? 'Projeto Expo Tech (em grupo)' : 'Projeto individual',
+      expo ? 'Projeto coletivo da Expo Tech. Cada integrante faz a própria gestão aqui, e o professor compara as gestões do grupo.' : 'O produto que você vai construir do zero ao longo do ano.') +
+    `<div class="card"><div class="grade2">
+      ${campoAuto('Nome do produto', 'produto.nome', p.nome, 0, expo ? '' : 'span2')}
+      ${expo ? campoAuto('Nome do grupo', 'grupo.nome', g.nome) + campoAuto('Código do grupo (o mesmo para todos do grupo)', 'grupo.codigo', g.codigo) + campoAuto('Meu papel no grupo', 'grupo.papel', g.papel) + campoAuto('Integrantes', 'grupo.integrantes', g.integrantes, 2, 'span2') : ''}
+      ${campoAuto('Descrição curta do produto', 'produto.descricao', p.descricao, 3, 'span2')}</div></div>
+    <h2 style="margin:4px 0 8px">Momentos do projeto</h2>
+    <div class="fases">${FASES.map(([n, areas]) => { const its = an.filter(x => areas.includes(x.area)), pf = its.length ? Math.round(its.filter(x => x.ok).length / its.length * 100) : 0;
+      return `<div class="fase"><small>${n}</small><b>${pf}%</b><div class="barra-prog"><i style="width:${pf}%"></i></div></div>`; }).join('')}</div>
+    <div class="kpis">
+      <div class="kpi"><b>${H.length}</b><small>histórias no backlog</small></div>
+      <div class="kpi"><b>${ptsFeitos}<span class="muted" style="font-size:15px"> / ${ptsTot}</span></b><small>pontos concluídos</small></div>
+      <div class="kpi"><b>${p.sprints.length}</b><small>sprints</small></div>
+      <div class="kpi"><b>${p.riscos.filter(r => r.status !== 'Resolvido').length}</b><small>riscos em aberto</small></div>
+    </div>
+    <div class="duas">
+      <div class="card"><h2>Saúde da gestão: ${pct}%</h2><div class="barra-prog"><i style="width:${pct}%"></i></div>
+        <ul class="lista-check">${an.map(x => `<li><span class="ic ${x.ok ? 'ok' : 'nao'}">${x.ok ? '✓' : '!'}</span><div>${esc(x.msg)}<small>${x.area}</small></div></li>`).join('')}</ul></div>
+      <div>${LEITURA ? '' : `<div class="card"><h2>Entrega ao professor</h2>
+        <p class="muted" style="margin-top:0">Seu trabalho fica salvo neste navegador. Para entregar (ou levar para outro computador), exporte o arquivo e envie ao professor.</p>
+        <p>${est.ultimaExportacao ? `Última exportação: <b>${fmtDataHora(est.ultimaExportacao)}</b>` : '<b>Você ainda não exportou nenhuma vez.</b>'}
+        ${est.alteradoDesdeExport ? '<br><span style="color:var(--aviso)">Há alterações feitas depois da última exportação.</span>' : ''}</p>
+        <button class="btn primario" data-act="exportar">Exportar arquivo para o professor</button></div>`}
+        <div class="card"><h2>Aluno</h2><p style="margin:0">${esc(est.aluno.nome)}<br><span class="muted">${[est.aluno.matricula && 'Matrícula ' + est.aluno.matricula, est.aluno.turma, est.aluno.serie && est.aluno.serie + 'º EM'].filter(Boolean).map(esc).join(' · ')}</span></p>
+        <p class="dica">Projeto criado em ${est.criadoEm ? new Date(est.criadoEm).toLocaleDateString('pt-BR') : '—'} · ${Object.keys(est.atividade).length} dia(s) com atividade</p></div></div>
+    </div>`;
+}
+function telaVisao() {
+  const v = P().visao, c = (r, k, rows = 3, cls = '') => campoAuto(r, 'visao.' + k, v[k], rows, cls);
+  return cab('Proposta de valor', 'Qual problema o produto resolve, para quem e por que ele é a melhor opção. Os campos salvam sozinhos.') +
+    `<div class="card"><h2>Visão do produto</h2><div class="grade2">
+      ${c('Qual problema o produto resolve?', 'problema')}${c('Para quem? (público-alvo)', 'publico')}
+      ${c('Nossa solução', 'solucao')}${c('Por que é melhor que as alternativas? (diferencial)', 'diferencial')}
+      ${c('Como o produto gera valor para o negócio?', 'negocio')}${c('Como vamos medir o sucesso? (métricas / KPIs)', 'metricas')}</div></div>
+    <div class="duas canvas">
+      <div class="card"><h3>Perfil do cliente</h3>${c('Tarefas: o que o cliente quer realizar', 'tarefas')}${c('Dores: o que incomoda, riscos e obstáculos', 'dores')}${c('Ganhos: o que deixaria o cliente satisfeito', 'ganhos')}</div>
+      <div class="card"><h3>Mapa de valor</h3>${c('Produtos e serviços que oferecemos', 'produtos')}${c('Aliviadores de dor: como eliminamos as dores', 'aliviadores')}${c('Criadores de ganho: como geramos os ganhos', 'criadores')}</div>
+    </div>`;
+}
+/* ---------- quadro estilo Jira ---------- */
+const STATUS = ['Backlog', 'A fazer', 'Fazendo', 'Feito'];
+const alternadorBacklog = () => `<div style="margin:-6px 0 14px"><div class="seg-vis">${[['lista', '≡ Lista'], ['quadro', '▥ Quadro']].map(([k, r]) =>
+  `<button class="${(ui.backlogVisao || 'lista') === k ? 'on' : ''}" data-act="visaoBacklog" data-id="${k}">${r}</button>`).join('')}</div></div>`;
+function sprintAtual() {
+  const ss = P().sprints.slice().sort((a, b) => String(a.inicio || '').localeCompare(String(b.inicio || ''))), h = hoje();
+  const s = ss.find(x => x.inicio && x.fim && x.inicio <= h && h <= x.fim) || ss.filter(x => x.inicio && x.inicio <= h).at(-1) || ss[0];
+  return s ? s.id : '';
+}
+function telaQuadro() {
+  const p = P(), f = ui.filtros[ui.produto] || (ui.filtros[ui.produto] = {sprint: sprintAtual(), epico: '', entrega: '', resp: ''});
+  if (f.sprint && f.sprint !== '__sem' && !achar('sprints', f.sprint)) f.sprint = '';
+  const passa = h => (!f.sprint || (f.sprint === '__sem' ? !achar('sprints', h.sprintId) : h.sprintId === f.sprint)) &&
+    (!f.epico || h.epicoId === f.epico) && (!f.entrega || h.entregaId === f.entrega) && (!f.resp || (h.resp || '') === f.resp);
+  const H = p.historias.filter(passa);
+  const sel = (chave, rotulo, opcoes) => `<label class="filtro"><span>${rotulo}</span><select data-chg="filtroQuadro" data-f="${chave}"><option value="">Todos</option>${opcoes.map(([v, r]) => `<option value="${esc(v)}" ${f[chave] === v ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>`;
+  const resps = [...new Set(p.historias.map(h => h.resp).filter(Boolean))].sort();
+  const filtros = `<div class="barra-filtros">
+    ${sel('sprint', 'Sprint', [...ordenar('sprints', p.sprints).map(s => [s.id, s.nome + (s.id === sprintAtual() ? ' (atual)' : '')]), ['__sem', 'Sem sprint']])}
+    ${sel('epico', 'Épico', p.epicos.map(e => [e.id, e.titulo]))}
+    ${sel('entrega', 'Entrega de valor', p.entregas.map(e => [e.id, e.nome]))}
+    ${ehExpo() && resps.length ? sel('resp', 'Responsável', resps.map(r => [r, r])) : ''}</div>`;
+  const sp = f.sprint && f.sprint !== '__sem' ? achar('sprints', f.sprint) : null;
+  const ptsDe = hs => hs.reduce((a, h) => a + (+h.estimativa || 0), 0);
+  const ptsTot = ptsDe(H), ptsOk = ptsDe(H.filter(h => h.status === 'Feito')), pct = ptsTot ? Math.round(ptsOk / ptsTot * 100) : 0;
+  const resumo = sp ? `<div class="card resumo-sprint"><div><b>${esc(sp.nome)}</b> <span class="muted">${sp.inicio ? fmtData(sp.inicio) : '?'} → ${sp.fim ? fmtData(sp.fim) : '?'}</span>
+      ${sp.objetivo ? `<p style="margin:4px 0 0"><b>Objetivo:</b> ${esc(sp.objetivo)}</p>` : '<p class="muted" style="margin:4px 0 0">Sprint sem objetivo definido.</p>'}</div>
+      <div class="resumo-pts"><b>${ptsOk} / ${ptsTot} pts</b><small>concluídos (${pct}%)</small><div class="barra-prog"><i style="width:${pct}%"></i></div></div></div>` : '';
+  const nomeDe = (col, id) => { const it = id && achar(col, id); return it ? tituloDe(col, it) : ''; };
+  const card = h => {
+    const crit = String(h.criterios || '').trim(), ep = nomeDe('epicos', h.epicoId), ft = p.features.find(x => x.id === h.featureId), en = nomeDe('entregas', h.entregaId);
+    return `<div class="kcard" draggable="${LEITURA ? 'false' : 'true'}" data-act="editar" data-col="historias" data-id="${h.id}">
+      <div class="kcard-top">${h.prioridade ? `<span class="chip ${corChip(h.prioridade)}">${esc(h.prioridade)}</span>` : '<span class="chip">sem prioridade</span>'}<span class="pts" title="Pontos">${h.estimativa ?? '–'}</span></div>
+      <p>${esc(h.titulo)}</p>
+      <div>${ep ? `<span class="chip">${esc(ep)}</span>` : ''}${ft ? `<span class="chip ${corFeature(ft.tipo)}">✦ ${esc(ft.nome)}</span>` : ''}${en ? `<span class="chip azul">★ ${esc(en)}</span>` : ''}${!f.sprint && h.sprintId && achar('sprints', h.sprintId) ? `<span class="chip">↻ ${esc(nomeDe('sprints', h.sprintId))}</span>` : ''}</div>
+      ${crit ? '' : '<div class="kcard-aviso">⚠ sem critérios de aceite</div>'}${ehExpo() && h.resp ? `<div class="kcard-resp">👤 ${esc(h.resp)}</div>` : ''}</div>`;
+  };
+  const colunas = STATUS.map((s, i) => {
+    const hs = H.filter(h => (STATUS.includes(h.status) ? h.status : 'Backlog') === s).sort((a, b) => (ordemPri[a.prioridade] ?? 9) - (ordemPri[b.prioridade] ?? 9));
+    return `<div class="kcol k${i}" data-status="${s}"><div class="kcol-cab"><b>${s}</b><span>${hs.length} · ${ptsDe(hs)} pts</span></div>${hs.map(card).join('') || '<div class="kvazio">Arraste cards para cá</div>'}</div>`;
+  }).join('');
+  return cab('Backlog', LEITURA ? 'Quadro das histórias por status.' : 'Arraste os cards entre as colunas para atualizar o status. Clique num card para editar.',
+      `<button class="btn primario" data-act="novo" data-col="historias" ${sp ? `data-sprint="${sp.id}"` : ''}>+ História${sp ? ' nesta sprint' : ''}</button>`) +
+    alternadorBacklog() + filtros + resumo +
+    (p.historias.length ? `<div class="kanban">${colunas}</div>` : vazioHtml('Nenhuma história ainda. Crie histórias para organizá-las no quadro.'));
+}
+
+function telaBacklog() {
+  if (ui.backlogVisao === 'quadro') return telaQuadro();
+  const p = P(), H = p.historias, pts = H.reduce((a, h) => a + (+h.estimativa || 0), 0), feitas = H.filter(h => h.status === 'Feito').length;
+  const idsEp = new Set(p.epicos.map(e => e.id));
+  const grupos = [...p.epicos, {id: '', titulo: 'Sem épico'}];
+  const ordem = hs => hs.slice().sort((a, b) => (ordemPri[a.prioridade] ?? 9) - (ordemPri[b.prioridade] ?? 9));
+  const nomeRef = (col, id) => id ? esc(tituloDe(col, achar(col, id))) : '<span class="muted">—</span>';
+  const linhas = hs => hs.map(h => {
+    const crit = String(h.criterios || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    return `<tr class="${LEITURA ? '' : 'clicavel'}" data-act="editar" data-col="historias" data-id="${h.id}">
+      <td>${esc(h.titulo)}${crit.length ? (LEITURA ? `<ul class="criterios">${crit.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ` <span class="chip">${crit.length} critério(s)</span>`) : ' <span class="chip ruim">sem critérios de aceite</span>'}
+        ${ehExpo() && h.resp ? `<br><small class="muted">Responsável: ${esc(h.resp)}</small>` : ''}</td>
+      <td>${h.prioridade ? `<span class="chip ${corChip(h.prioridade)}">${esc(h.prioridade)}</span>` : '<span class="muted">—</span>'}</td>
+      <td class="num">${h.estimativa ?? '<span class="muted">—</span>'}</td>
+      <td><select data-chg="statusHist" data-id="${h.id}" ${LEITURA ? 'disabled' : ''}>${['Backlog', 'A fazer', 'Fazendo', 'Feito'].map(s => `<option ${h.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+      <td>${nomeRef('sprints', h.sprintId)}</td><td>${nomeRef('entregas', h.entregaId)}</td></tr>`;
+  }).join('');
+  const blocos = grupos.map(e => {
+    const hs = ordem(H.filter(h => e.id ? h.epicoId === e.id : !idsEp.has(h.epicoId)));
+    if (!e.id && !hs.length) return '';
+    const ep = hs.reduce((a, h) => a + (+h.estimativa || 0), 0);
+    return `<div class="card sem-pad"><div class="epico-cab"><div class="tit">${e.id ? `<button data-act="editar" data-col="epicos" data-id="${e.id}">${esc(e.titulo)}</button>` : `<b>${e.titulo}</b>`}
+        ${e.descricao ? `<div class="muted" style="font-size:13px;white-space:pre-wrap">${esc(e.descricao)}</div>` : ''}</div>
+        <span class="muted">${hs.length} histórias · ${ep} pts</span>${LEITURA ? '' : `<button class="btn peq" data-act="novo" data-col="historias" data-epico="${e.id}">+ História</button>`}</div>
+      ${hs.length ? `<table><thead><tr><th>História</th><th>Prioridade</th><th class="num">Pontos</th><th>Status</th><th>Sprint</th><th>Entrega</th></tr></thead><tbody>${linhas(hs)}</tbody></table>` : '<p class="muted" style="padding:0 14px">Nenhuma história neste épico.</p>'}</div>`;
+  }).join('');
+  return cab('Backlog', 'Épicos agrupam histórias. Cada história precisa de critérios de aceite, prioridade e estimativa. Clique numa história para editá-la e associá-la a uma sprint e a uma entrega.',
+      `<button class="btn" data-act="novo" data-col="epicos">+ Épico</button><button class="btn primario" data-act="novo" data-col="historias">+ História</button>`) +
+    alternadorBacklog() + `<div class="kpis"><div class="kpi"><b>${p.epicos.length}</b><small>épicos</small></div><div class="kpi"><b>${H.length}</b><small>histórias</small></div>
+      <div class="kpi"><b>${pts}</b><small>pontos estimados</small></div><div class="kpi"><b>${feitas}</b><small>histórias feitas</small></div></div>` +
+    (H.length || p.epicos.length ? blocos : vazioHtml('Comece criando um épico (um grande tema do produto) e depois as histórias.'));
+}
+function telaJornadas() {
+  const js = P().jornadas;
+  const linhasJ = [['Ações', 'acoes'], ['Pensamentos', 'pensamentos'], ['Emoção', 'emocao'], ['Dores', 'dores'], ['Oportunidades', 'oportunidades']];
+  const blocos = js.map(j => {
+    const persona = achar('personas', j.personaId);
+    return `<div class="card"><div class="topo" style="margin-bottom:8px"><div><h2 style="margin:0"><button class="th-btn" data-act="editar" data-col="jornadas" data-id="${j.id}">${esc(j.titulo)}</button></h2>
+      <p>${persona ? 'Persona: ' + esc(persona.nome) : 'Sem persona associada'}</p>${j.descricao ? `<p style="white-space:pre-wrap">${esc(j.descricao)}</p>` : ''}</div>
+      ${LEITURA ? '' : `<button class="btn peq" data-act="novaEtapa" data-id="${j.id}">+ Etapa</button>`}</div>
+      ${j.etapas.length ? `<div class="scroll-x"><table class="jornada"><thead><tr><th></th>${j.etapas.map((e, i) => `<th><button class="th-btn" data-act="editarEtapa" data-j="${j.id}" data-id="${e.id}">${i + 1}. ${esc(e.nome)}</button></th>`).join('')}</tr></thead>
+        <tbody>${linhasJ.map(([r, k]) => `<tr><td>${r}</td>${j.etapas.map(e => `<td>${k === 'emocao' ? esc((EMOCOES.find(x => x[0] === e.emocao) || ['', '—'])[1]) : esc(e[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+        : '<p class="muted">Nenhuma etapa ainda.</p>'}</div>`;
+  }).join('');
+  return cab('Jornadas do usuário', 'O passo a passo da persona: o que faz, pensa e sente em cada etapa, as dores e as oportunidades para o produto.',
+    `<button class="btn primario" data-act="novo" data-col="jornadas">+ Jornada</button>`) + (js.length ? blocos : vazioHtml('Nenhuma jornada ainda. Crie uma persona e depois mapeie a jornada dela.'));
+}
+const TELAS = {inicio: telaInicio, visao: telaVisao, backlog: telaBacklog, jornadas: telaJornadas, pmcanvas: telaPmCanvas, csd: telaCsd, features: telaFeatures, empatia: telaEmpatia};
+
+function contagem(sec) {
+  if (sec === 'backlog') return P().historias.length || '';
+  return Array.isArray(P()[sec]) ? (P()[sec].length || '') : '';
+}
+function barraLateral() {
+  const a = est.aluno;
+  return `<div class="logo"><i>◆</i><div><b>Gestão de Produto</b><small>${esc(a.nome)}${a.turma ? ' · ' + esc(a.turma) : ''}</small></div></div>
+    <div class="seg-prod">${[['individual', 'Individual'], ['expo', 'Expo Tech']].map(([k, r]) => `<button class="${ui.produto === k ? 'on' : ''}" data-act="produto" data-id="${k}">${r}</button>`).join('')}</div>
+    <div class="nome-prod">${esc(P().nome || '')}</div>
+    <nav>${SECOES.map(s => s[0].startsWith('__') ? `<div class="grupo-nav">${s[0].slice(2)}</div>` :
+      `<a href="#" class="${ui.secao === s[0] ? 'ativo' : ''}" data-act="secao" data-id="${s[0]}"><span>${s[2]}</span>${s[1]}<em>${contagem(s[0])}</em></a>`).join('')}</nav>
+    ${LEITURA ? '' : `<div class="rodape-nav">${est.alteradoDesdeExport ? '<div class="pendente">● Alterações ainda não exportadas</div>' : (est.ultimaExportacao ? `<div class="ok-exp">✓ Exportado em ${fmtDataHora(est.ultimaExportacao)}</div>` : '')}
+      <button class="btn primario largo" data-act="exportar">Exportar arquivo para o professor</button>
+      <div class="links"><a href="#" data-act="abrir">Abrir arquivo</a> · <a href="#" data-act="meusDados">Meus dados</a> · <a href="#" data-act="sair">Sair</a></div></div>`}`;
+}
+function telaBoasVindas() {
+  return `<div class="boas"><div class="card">
+    <h1>Gestão de Produto</h1><p class="muted">Aqui você planeja e gerencia o seu produto do zero até o final: proposta de valor, backlog, sprints, riscos, design e testes com usuários.</p>
+    <form id="formCriar" style="display:grid;gap:12px;margin-top:18px">
+      <label class="campo"><span>Seu nome completo *</span><input name="nome" required></label>
+      <div class="grade2"><label class="campo"><span>Matrícula / RA</span><input name="matricula"></label>
+      <label class="campo"><span>Turma</span><input name="turma" placeholder="Ex.: 1º EM A"></label></div>
+      <label class="campo"><span>Série</span><select name="serie"><option value="1">1º EM · Marketplace da Flora</option><option value="2">2º EM · Assistente Financeiro</option><option value="">Outra</option></select></label>
+      <button class="btn primario">Começar meu projeto</button>
+    </form>
+    <p class="dica" style="text-align:center;margin-top:16px">Já tem um arquivo exportado? <a href="#" data-act="abrir">Abrir meu arquivo</a></p>
+  </div></div>`;
+}
+
+/* ============ render ============ */
+function render() {
+  const app = $('#app');
+  if (!est) { app.innerHTML = LEITURA ? '<div class="vazio" style="flex:1">Carregando o arquivo do aluno…</div>' : telaBoasVindas(); return; }
+  if (!$('#conteudo')) app.innerHTML = '<aside></aside><main><div id="conteudo"></div></main>';
+  $('aside').innerHTML = barraLateral();
+  const tela = TELAS[ui.secao] || (() => telaLista(ui.secao));
+  $('#conteudo').innerHTML = (LEITURA ? '<div class="faixa-leitura">Modo de leitura · arquivo entregue pelo aluno</div>' : '') + tela();
+}
+function irSecao(s) { ui.secao = s; render(); $('main').scrollTop = 0; }
+
+/* ============ modal ============ */
+let modalSalvar = null, modalExcluir = null;
+function abrirModal(titulo, corpo, onSalvar, onExcluir) {
+  $('#modalTitulo').textContent = titulo;
+  $('#modalCorpo').innerHTML = corpo;
+  modalSalvar = onSalvar; modalExcluir = onExcluir || null;
+  $('#modalExcluir').hidden = !onExcluir;
+  $('#modal').showModal();
+  $('#modalCorpo').querySelector('input:not([type=checkbox]),select,textarea')?.focus();
+}
+$('#modalForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const obrig = [...e.target.querySelectorAll('[required]')].find(el => !el.value.trim());
+  if (obrig) { obrig.focus(); toast('Preencha os campos obrigatórios', true); return; }
+  if (modalSalvar(e.target) !== false) { $('#modal').close(); salvar(); render(); }
+});
+$('#modalCancelar').onclick = () => $('#modal').close();
+$('#modalExcluir').onclick = () => { if (modalExcluir() !== false) { $('#modal').close(); salvar(); render(); } };
+
+function excluirItem(col, id) {
+  const p = P();
+  p[col] = p[col].filter(x => x.id !== id);
+  const limparRef = (lista, k) => lista.forEach(x => { if (x[k] === id) x[k] = ''; });
+  if (col === 'epicos') limparRef(p.historias, 'epicoId');
+  if (col === 'entregas') limparRef(p.historias, 'entregaId');
+  if (col === 'sprints') limparRef(p.historias, 'sprintId');
+  if (col === 'personas') { limparRef(p.jornadas, 'personaId'); limparRef(p.empatia, 'personaId'); }
+  if (col === 'features') limparRef(p.historias, 'featureId');
+  if (col === 'entregas') limparRef(p.features, 'entregaId');
+  if (col === 'stakeholders') p.entregas.forEach(e => e.stakeholderIds = (e.stakeholderIds || []).filter(x => x !== id));
+}
+function abrirItem(col, it, padroes = {}) {
+  const s = SCHEMA[col], novo = !it, base = it || {...(s.padrao ? s.padrao() : {}), ...padroes};
+  abrirModal((novo ? 'Novo: ' : 'Editar: ') + s.singular, (s.ajudaForm ? `<p class="dica" style="margin:0 0 12px">${s.ajudaForm}</p>` : '') + formCampos(s.campos, base), form => {
+    const d = lerForm(form, s.campos);
+    if (novo) P()[col].push({id: uid(), ...(col === 'jornadas' ? {etapas: []} : {}), ...base, ...d});
+    else Object.assign(it, d);
+  }, novo ? null : () => {
+    if (!confirm(`Excluir "${String(tituloDe(col, it)).slice(0, 80)}"?`)) return false;
+    excluirItem(col, it.id);
+  });
+}
+
+/* ============ ações ============ */
+const acoes = {
+  secao: id => irSecao(id),
+  produto: id => { ui.produto = id; render(); enviarAnalise(); },
+  novo: (id, el) => {
+    if (LEITURA) return;
+    const pad = {};
+    if (el.dataset.epico) pad.epicoId = el.dataset.epico;
+    if (el.dataset.tipo) pad.tipo = el.dataset.tipo;
+    if (el.dataset.sprint) pad.sprintId = el.dataset.sprint;
+    abrirItem(el.dataset.col, null, pad);
+  },
+  visaoBacklog: id => { ui.backlogVisao = id; if (!LEITURA) try { localStorage.setItem(CHAVE + '-visao', id); } catch {} render(); },
+  editar: (id, el) => { if (!LEITURA) abrirItem(el.dataset.col, achar(el.dataset.col, id)); },
+  novaEtapa: id => {
+    if (LEITURA) return;
+    const j = achar('jornadas', id);
+    abrirModal('Nova etapa da jornada', formCampos(ETAPA, {}), form => { j.etapas.push({id: uid(), ...lerForm(form, ETAPA)}); });
+  },
+  editarEtapa: (id, el) => {
+    if (LEITURA) return;
+    const j = achar('jornadas', el.dataset.j), e = j.etapas.find(x => x.id === id);
+    abrirModal('Editar etapa', formCampos(ETAPA, e), form => { Object.assign(e, lerForm(form, ETAPA)); },
+      () => { if (!confirm('Excluir esta etapa?')) return false; j.etapas = j.etapas.filter(x => x.id !== id); });
+  },
+  exportar: () => {
+    est.exportacoes = (est.exportacoes || 0) + 1;
+    est.ultimaExportacao = new Date().toISOString();
+    est.alteradoDesdeExport = false;
+    salvarLocal();
+    const a = JSON.parse(JSON.stringify(est));
+    delete a.selo; delete a.alteradoDesdeExport;
+    a.selo = selar(a);
+    const nome = (est.aluno.nome || 'aluno').replace(/[\\/:*?"<>|]/g, '').trim();
+    baixar(`Produto - ${nome} - ${hoje()}.json`, JSON.stringify(a, null, 2), 'application/json');
+    toast('Arquivo exportado! Envie-o ao professor.');
+    render();
+  },
+  abrir: () => $('#arquivoAbrir').click(),
+  meusDados: () => {
+    const a = est.aluno;
+    abrirModal('Meus dados', `<div class="grade2">
+      <label class="campo span2"><span>Nome completo *</span><input name="nome" required value="${esc(a.nome)}"></label>
+      <label class="campo"><span>Matrícula / RA</span><input name="matricula" value="${esc(a.matricula)}"></label>
+      <label class="campo"><span>Turma</span><input name="turma" value="${esc(a.turma)}"></label>
+      <label class="campo span2"><span>Série</span><select name="serie">${[['1', '1º EM'], ['2', '2º EM'], ['', 'Outra']].map(([v, r]) => `<option value="${v}" ${(a.serie || '') === v ? 'selected' : ''}>${r}</option>`).join('')}</select></label></div>`,
+      form => { const fd = new FormData(form); ['nome', 'matricula', 'turma', 'serie'].forEach(k => a[k] = String(fd.get(k) || '').trim()); });
+  },
+  sair: () => {
+    const msg = est.alteradoDesdeExport ? 'ATENÇÃO: há alterações que ainda não foram exportadas e serão perdidas.\n\n' : '';
+    if (!confirm(msg + 'Remover o projeto deste computador? Use isto em computadores compartilhados, depois de exportar o arquivo.')) return;
+    est.alteradoDesdeExport = false;
+    localStorage.removeItem(CHAVE); est = null; ui.secao = 'inicio'; render();
+  }
+};
+
+/* ============ eventos ============ */
+document.addEventListener('click', e => {
+  if (e.target.closest('a[target=_blank]')) return;
+  if (e.target.closest('select,input,textarea') && !e.target.closest('dialog')) return;
+  const el = e.target.closest('[data-act]');
+  if (!el || !acoes[el.dataset.act]) return;
+  e.preventDefault();
+  acoes[el.dataset.act](el.dataset.id, el);
+});
+function setCaminho(caminho, valor) {
+  const [raiz, k] = caminho.split('.');
+  const alvo = {produto: P(), grupo: P().grupo, visao: P().visao, pm: P().pmCanvas}[raiz];
+  if (alvo) alvo[k] = valor;
+}
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.chg === 'filtroQuadro') { ui.filtros[ui.produto][el.dataset.f] = el.value; render(); return; }
+  if (LEITURA) return;
+  if (el.dataset.campo) {
+    setCaminho(el.dataset.campo, el.value.trim()); salvar();
+    $('aside').innerHTML = barraLateral();
+    return;
+  }
+  if (el.dataset.chg === 'statusHist') { const h = achar('historias', el.dataset.id); if (h) { h.status = el.value; salvar(); render(); } }
+});
+/* arrastar e soltar no quadro */
+let arrastandoId = null;
+document.addEventListener('dragstart', e => {
+  const c = e.target.closest && e.target.closest('.kcard');
+  if (!c || LEITURA) return;
+  arrastandoId = c.dataset.id; c.classList.add('arrastando');
+  e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.id);
+});
+document.addEventListener('dragend', () => { arrastandoId = null; document.querySelectorAll('.arrastando,.sobre').forEach(x => x.classList.remove('arrastando', 'sobre')); });
+document.addEventListener('dragover', e => {
+  const col = arrastandoId && e.target.closest && e.target.closest('.kcol');
+  if (!col) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.kcol.sobre').forEach(x => x !== col && x.classList.remove('sobre'));
+  col.classList.add('sobre');
+});
+document.addEventListener('drop', e => {
+  const col = arrastandoId && e.target.closest && e.target.closest('.kcol');
+  if (!col) return;
+  e.preventDefault();
+  const h = achar('historias', arrastandoId);
+  arrastandoId = null;
+  if (h && h.status !== col.dataset.status) {
+    h.status = col.dataset.status; salvar();
+    if (h.status === 'Feito' && !String(h.criterios || '').trim()) toast('Dica: esta história foi concluída sem critérios de aceite.');
+  }
+  render();
+});
+
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'formCriar') return;
+  e.preventDefault();
+  const fd = new FormData(e.target), aluno = {};
+  ['nome', 'matricula', 'turma', 'serie'].forEach(k => aluno[k] = String(fd.get(k) || '').trim());
+  if (!aluno.nome) { toast('Informe seu nome', true); return; }
+  est = normalizarEst({formato: FORMATO, versaoFormato: 1, projetoId: uid() + uid(), criadoEm: new Date().toISOString(), aluno, exportacoes: 0, ultimaExportacao: null});
+  salvar(); render();
+});
+$('#arquivoAbrir').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  let d;
+  try { d = JSON.parse(await f.text()); } catch { toast('Arquivo inválido', true); return; }
+  if (!d || d.formato !== FORMATO) { toast('Este arquivo não é um projeto deste app', true); return; }
+  const {selo, ...resto} = d;
+  const integro = !!selo && selar(resto) === selo;
+  if (est) {
+    const aviso = est.projetoId !== d.projetoId ? 'Este arquivo é de OUTRO projeto. ' : (est.alteradoDesdeExport ? 'Há alterações neste computador que não estão no arquivo. ' : '');
+    if (!confirm(aviso + 'Substituir o projeto deste computador pelo arquivo "' + f.name + '"?')) return;
+  }
+  if (!integro) d.alteradoExternamente = true;
+  est = normalizarEst(d);
+  est.alteradoDesdeExport = false;
+  salvarLocal(); ui.secao = 'inicio'; render();
+  toast(integro ? 'Projeto aberto' : 'Projeto aberto. Atenção: o arquivo foi alterado fora do app e o professor será avisado.', !integro);
+});
+
+/* ============ modo leitura (visão do professor) ============ */
+function enviarAnalise() {
+  if (LEITURA && est && window.parent !== window) parent.postMessage({tipo: 'analise', produto: ui.produto, itens: analisar(P())}, '*');
+}
+if (LEITURA) {
+  window.addEventListener('message', e => {
+    if (e.source !== window.parent) return;
+    const m = e.data || {};
+    if (m.tipo === 'carregar' && m.arquivo) {
+      est = normalizarEst(JSON.parse(JSON.stringify(m.arquivo)));
+      ui.produto = m.produto === 'expo' ? 'expo' : 'individual';
+      ui.secao = m.secao || 'inicio';
+      ui.filtros = {};
+      render(); enviarAnalise();
+    }
+  });
+  render();
+  parent.postMessage({tipo: 'pronto'}, '*');
+} else {
+  try { const s = localStorage.getItem(CHAVE); if (s) est = normalizarEst(JSON.parse(s)); } catch { est = null; }
+  render();
+}
+</script>
+</body>
+</html>
